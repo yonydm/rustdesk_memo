@@ -164,7 +164,7 @@ jobs:
           sed -i '/dpiAware/d' res/manifest.xml
           pip3 install -r libs/portable/requirements.txt
           mkdir -p ./SignOutput
-          for app in MemosoftRemoto MemosoftRemoto-Desatendido; do
+          for app in MemosoftRemoto-Soporte MemosoftRemoto MemosoftRemoto-Desatendido; do
             rm -rf ./pkg
             cp -r ./rustdesk ./pkg
             # The installer and the app expect the executable to be named <app-name>.exe.
@@ -176,6 +176,13 @@ jobs:
             mv ./target/release/rustdesk-portable-packer.exe "./SignOutput/$app-${{ env.VERSION }}-x86_64.exe"
           done
           rm -f "$RUNNER_TEMP/custom_client.sk"
+
+      - name: Upload MemosoftRemoto-Soporte
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: MemosoftRemoto-Soporte-${{ env.VERSION }}-windows-x64
+          path: ./SignOutput/MemosoftRemoto-Soporte-${{ env.VERSION }}-x86_64.exe
+          if-no-files-found: error
 
       - name: Upload MemosoftRemoto
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1

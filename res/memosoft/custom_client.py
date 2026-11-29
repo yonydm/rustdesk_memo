@@ -24,6 +24,7 @@ INCOMING_ONLY = {
 }
 
 VARIANTS = {
+    "MemosoftRemoto-Soporte": {},
     "MemosoftRemoto": {
         **INCOMING_ONLY,
         "override-settings": {
