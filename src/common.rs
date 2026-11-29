@@ -2619,7 +2619,11 @@ pub fn read_custom_client(config: &str) {
         log::error!("Failed to decode custom client config");
         return;
     };
-    const KEY: &str = "5Qbwsde3unUcJBtrx9ZkvUmwFNoExHzpryHuPUdqlWM=";
+    // Memosoft builds generate a one-off key pair per CI run and sign their custom.txt with it.
+    const KEY: &str = match option_env!("MEMOSOFT_CUSTOM_CLIENT_PK") {
+        Some(key) => key,
+        None => "5Qbwsde3unUcJBtrx9ZkvUmwFNoExHzpryHuPUdqlWM=",
+    };
     let Some(pk) = get_rs_pk(KEY) else {
         log::error!("Failed to parse public key of custom client");
         return;
