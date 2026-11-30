@@ -6,7 +6,7 @@ stdout.println("is_xfce: ", is_xfce);
 const msgbox_default_height = 180;
 const incoming_only_width = 280;
 // Memosoft: initial height that fits the logo, the section rules and the install notice.
-const incoming_only_height = (handler.is_installed() || handler.is_disable_installation()) ? 460 : 620;
+const incoming_only_height = (handler.is_installed() || handler.is_disable_installation()) ? 460 : 560;
 
 const outgoing_only = handler.is_outgoing_only();
 const incoming_only = handler.is_incoming_only();
