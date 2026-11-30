@@ -4,7 +4,9 @@ stdout.println("is_xfce: ", is_xfce);
 
 // See default height in common.tis `msgbox()`.
 const msgbox_default_height = 180;
-const incoming_only_width = 180;
+const incoming_only_width = 280;
+// Memosoft: initial height that fits the logo, the section rules and the install notice.
+const incoming_only_height = (handler.is_installed() || handler.is_disable_installation()) ? 460 : 620;
 
 const outgoing_only = handler.is_outgoing_only();
 const incoming_only = handler.is_incoming_only();
@@ -722,7 +724,7 @@ class App: Reactor.Component
                     <div>
                         {is_custom_client && handler.get_builtin_option("hide-powered-by-me") != "Y" ? <div .link #powered-by style="opacity:0.5;font-size:0.8em;text-decoration:underline">{translate('powered_by_me')}</div> : ""}
                         {incoming_only ? <div .ms-logo>{svg_ms_logo}</div> : ""}
-                        <div .title style="flow:horizontal; position:relative; height:1.6em; line-height:1.6em">
+                        <div .title style={incoming_only ? "line-height:1.3em" : "flow:horizontal; position:relative; height:1.6em; line-height:1.6em"}>
                             <span>{translate(incoming_only ? 'incoming_only_title' : 'Your Desktop')}</span>
                             {outgoing_only ? <span .link #open-settings style="position:absolute; right:0; bottom:0; transform:scale(0.6); transform-origin:right bottom; opacity:0.85">{svg_menu}</span> : ""}
                         </div>
@@ -1397,10 +1399,10 @@ function self.ready() {
         if (r[2] >= sw && r[3] >= sh) {
             self.timer(1ms, function() { view.windowState = View.WINDOW_MAXIMIZED; });
         } else {
-            view.move(r[0], r[1], incoming_only ? scaleIt(incoming_only_width) : r[2], r[3]);
+            view.move(r[0], r[1], incoming_only ? scaleIt(incoming_only_width) : r[2], incoming_only && r[3] < scaleIt(incoming_only_height) ? scaleIt(incoming_only_height) : r[3]);
         }
     } else {
-        centerize(scaleIt(incoming_only ? incoming_only_width : 800), scaleIt(incoming_only ? 390 : 600));
+        centerize(scaleIt(incoming_only ? incoming_only_width : 800), scaleIt(incoming_only ? incoming_only_height : 600));
     }
     if (!handler.get_remote_id()) {
         view.focus = $(#remote_id);
