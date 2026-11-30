@@ -24,6 +24,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:window_manager/window_manager.dart';
 import 'package:window_size/window_size.dart' as window_size;
 import '../widgets/button.dart';
+import '../widgets/memosoft_incoming_home.dart';
 
 class DesktopHomePage extends StatefulWidget {
   const DesktopHomePage({Key? key}) : super(key: key);
@@ -89,9 +90,13 @@ class _DesktopHomePageState extends State<DesktopHomePage>
         alignment: Alignment.center,
         child: loadLogo(),
       ),
-      buildTip(context),
-      if (!isOutgoingOnly) buildIDBoard(context),
-      if (!isOutgoingOnly) buildPasswordBoard(context),
+      isIncomingOnly ? const MsIncomingTip() : buildTip(context),
+      if (!isOutgoingOnly)
+        isIncomingOnly ? const MsIncomingIdBoard() : buildIDBoard(context),
+      if (!isOutgoingOnly)
+        isIncomingOnly
+            ? const MsIncomingPasswordBoard()
+            : buildPasswordBoard(context),
       FutureBuilder<Widget>(
         future: Future.value(
             Obx(() => buildHelpCards(stateGlobal.updateUrl.value))),
@@ -130,7 +135,9 @@ class _DesktopHomePageState extends State<DesktopHomePage>
       value: gFFI.serverModel,
       child: Container(
         width: isIncomingOnly ? 280.0 : 200.0,
-        color: Theme.of(context).colorScheme.background,
+        color: isIncomingOnly
+            ? Theme.of(context).scaffoldBackgroundColor
+            : Theme.of(context).colorScheme.background,
         child: Stack(
           children: [
             Column(
@@ -621,6 +628,16 @@ class _DesktopHomePageState extends State<DesktopHomePage>
           isCardClosed = true;
         });
       }
+    }
+
+    if (bind.isIncomingOnly()) {
+      return MsIncomingCard(
+          title: title,
+          content: content,
+          btnText: btnText,
+          onPressed: onPressed,
+          marginTop: marginTop,
+          onClose: closeButton == true ? closeCard : null);
     }
 
     return Stack(
