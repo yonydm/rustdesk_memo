@@ -4,6 +4,8 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
         ("Status", "Estado"),
         ("Your Desktop", "Tu escritorio"),
         ("desk_tip", "Puedes acceder a tu escritorio con esta ID y contraseña."),
+        ("incoming_only_title", "Permitir el control remoto"),
+        ("incoming_only_desk_tip", "Comunique el siguiente ID y contraseña al personal de MEMOSOFT."),
         ("Password", "Contraseña"),
         ("Ready", "Listo"),
         ("Established", "Establecido"),

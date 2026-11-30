@@ -4,6 +4,8 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
         ("Status", ""),
         ("Your Desktop", ""),
         ("desk_tip", ""),
+        ("incoming_only_title", ""),
+        ("incoming_only_desk_tip", ""),
         ("Password", ""),
         ("Ready", ""),
         ("Established", ""),
