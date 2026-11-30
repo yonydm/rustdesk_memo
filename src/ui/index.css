@@ -35,7 +35,7 @@ body {
 }
 
 #ab .left-pane {
-    border-radius: 1em;
+    border-radius: 0;
     padding: 1em;
 }
 
@@ -86,7 +86,7 @@ div.sessions-tab svg {
 
 div.sessions-tab span.active {
     cursor: default;
-    border-radius: 3px;
+    border-radius: 0;
     background: color(bg);
     color: color(text);
 }
@@ -134,19 +134,49 @@ span.clear-input:hover {
 }
 
 .your-desktop {
-    border-spacing: 0.5em;
-    border-left: color(accent) solid 2px;
-    padding-left: 0.5em;
+    border-spacing: 0.4em;
 }
 
 .your-desktop input[type=text] {
     padding: 0;
     border: none;
-    height: 1.5em;
+    height: 1.6em;
+    font-size: 1.6em;
+    font-weight: 600;
 }
 
 .your-desktop > div {
     color: color(light-text);
+}
+
+/* Memosoft: small uppercase label over a 1 px rule with a 32 px accent run */
+.your-desktop > div:first-child {
+    font-size: 0.8em;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+div.tramo {
+    height: 2px;
+    border-bottom: color(border) solid 1px;
+}
+
+div.tramo > div {
+    width: 32px;
+    height: 2px;
+    background: color(accent);
+}
+
+div.ms-logo {
+    text-align: center;
+    padding-bottom: 0.5em;
+}
+
+div.ms-logo svg {
+    width: 140px;
+    height: 26px;
+    fill: color(accent);
 }
 
 .right-pane {
@@ -172,7 +202,7 @@ span.clear-input:hover {
     padding: 1.6em;
     border-spacing: 1em;
     background: color(bg);
-    border-radius: 1em;
+    border-radius: 0;
 }
 
 .card-connect {
@@ -196,7 +226,7 @@ div.connect-status {
 }
 
 div.connect-status > span.connect-status-icon {
-    border-radius: 4px;
+    border-radius: 0;
     width: 8px;
     height: 8px;
     display: inline-block;
@@ -226,7 +256,7 @@ div.recent-sessions-content {
 }
 
 div.remote-session {
-    border-radius: 1em;
+    border-radius: 0;
     height: 140px;
     width: 220px;
     padding: 0;
@@ -300,7 +330,7 @@ div.remote-session .text {
     position: absolute;
     height: 3em;
     width: 100%;
-    border-radius: 0 0 1em 1em;
+    border-radius: 0;
     bottom: 0;
     flow: horizontal;
 }
@@ -324,13 +354,13 @@ svg#menu {
 }
 
 svg#menu:hover {
-    color: color(text);
-    border-radius: 1em;
+    color: color(accent);
+    border-radius: 0;
     background: color(gray-bg);
 }
 
 svg#edit:hover {
-    color: color(text);
+    color: color(accent);
 }
 
 svg#edit {
@@ -338,10 +368,12 @@ svg#edit {
 }
 
 div.install-me, div.trust-me {
-    margin-top: 0.5em;
-    padding: 20px;
-    color: white;
-    background: linear-gradient(left,#e242bc,#f4727c);
+    margin: 0.5em 20px 0;
+    padding: 16px;
+    color: color(text);
+    background: color(bg);
+    border: color(border) solid 1px;
+    border-top: color(accent) solid 2px;
 }
 
 div.trust-me > div:nth-child(1),
@@ -404,19 +436,18 @@ div.remote-session svg#menu {
     font-weight: bold;
     font-size: 1em;
     margin-top: 1em;
-    border-color: white;
-    border: 1px;
-    background: none;
+    border: color(accent) solid 1px;
+    background: color(accent);
     color: white;
 }
 
 svg#refresh-password {
     display: inline-block;
-    stroke:#ddd;
+    stroke:color(lighter-text);
 }
 
 svg#refresh-password:hover {
-    stroke:color(text);
+    stroke:color(accent);
 }
 
 li:disabled, li:disabled:hover {

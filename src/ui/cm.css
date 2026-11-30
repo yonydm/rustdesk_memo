@@ -59,7 +59,7 @@ div.icon {
 
 img.icon {
     size: 96px;
-    border-radius: 8px;
+    border-radius: 0;
 }
 
 div.id {
@@ -249,7 +249,7 @@ span.unreaded {
     position: absolute;
     font-size: 11px;
     size: 15px;
-    border-radius: 15px;
+    border-radius: 0;
     line-height: 15px;
     background: color(blood-red);
     display: inline-block;

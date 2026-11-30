@@ -1,0 +1,145 @@
+name: MemosoftRemoto - Windows x86 (32 bits)
+
+# Flutter has no 32-bit Windows target, so this build uses the legacy Sciter UI (src/ui),
+# following RustDesk's own build-for-windows-sciter job. Only the customer variants are
+# built: support staff run the 64-bit build.
+
+on:
+  workflow_dispatch:
+
+env:
+  LLVM_VERSION: "15.0.6"
+  VCPKG_COMMIT_ID: "9e593bb18ea69cc5095e012465dcd675a822ed0d"
+  VERSION: "1.5.3"
+  TARGET: i686-pc-windows-msvc
+  VCPKG_TRIPLET: x86-windows-static
+
+jobs:
+  build-windows-x86:
+    runs-on: windows-2022
+    steps:
+      - name: Export GitHub Actions cache environment variables
+        uses: actions/github-script@d7906e4ad0b1822421a7e6a35d5ca353c962f410 # v6
+        with:
+          script: |
+            core.exportVariable('ACTIONS_CACHE_URL', process.env.ACTIONS_CACHE_URL || '');
+            core.exportVariable('ACTIONS_RUNTIME_TOKEN', process.env.ACTIONS_RUNTIME_TOKEN || '');
+
+      - name: Checkout source code
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          submodules: recursive
+
+      - name: Apply Memosoft branding to hbb_common
+        shell: bash
+        run: bash res/memosoft/branding.sh
+
+      - name: Generate custom client signing key
+        shell: bash
+        env:
+          MEMOSOFT_UNATTENDED_PASSWORD: ${{ secrets.MEMOSOFT_PASSWORD_DESATENDIDO }}
+        run: |
+          if [ -z "$MEMOSOFT_UNATTENDED_PASSWORD" ]; then
+            echo "::error::Falta el secret MEMOSOFT_PASSWORD_DESATENDIDO (Settings > Secrets and variables > Actions)"
+            exit 1
+          fi
+          pip3 install pynacl
+          pk=$(python3 res/memosoft/custom_client.py genkey "$RUNNER_TEMP/custom_client.sk")
+          echo "MEMOSOFT_CUSTOM_CLIENT_PK=$pk" >> "$GITHUB_ENV"
+
+      - name: Install LLVM and Clang (32-bit)
+        uses: rustdesk-org/install-llvm-action-32bit@6aa7d9ad3df84dff01cd4596dd0fc880a7f47fce # no release tag; commit 2026-05-26
+        with:
+          version: ${{ env.LLVM_VERSION }}
+
+      - name: Install Rust toolchain
+        shell: bash
+        run: |
+          # Same toolchain as RustDesk's Sciter build: abi_thiscall needs nightly, and an i686
+          # host lets build scripts load the 32-bit LLVM installed above.
+          rustup toolchain install nightly-2023-10-13-${{ env.TARGET }} \
+            --target ${{ env.TARGET }} --component rustfmt \
+            --profile minimal --no-self-update --force-non-host
+          rustup default nightly-2023-10-13-${{ env.TARGET }} --force-non-host
+
+      - name: Setup vcpkg
+        uses: lukka/run-vcpkg@b1a0dd252f06b9e25b3c022a9a03bd7a427fb6a2 # v11
+        with:
+          vcpkgDirectory: C:\vcpkg
+          vcpkgGitCommitId: ${{ env.VCPKG_COMMIT_ID }}
+
+      - name: Restore vcpkg binary cache
+        id: vcpkg-cache
+        uses: ./.github/actions/vcpkg-cache-restore
+        with:
+          name: ${{ env.TARGET }}
+
+      - name: Install vcpkg dependencies
+        env:
+          VCPKG_BINARY_SOURCES: ${{ steps.vcpkg-cache.outputs.binary-sources || 'clear' }}
+          VCPKG_DEFAULT_HOST_TRIPLET: ${{ env.VCPKG_TRIPLET }}
+        shell: bash
+        run: |
+          if ! $VCPKG_ROOT/vcpkg install --triplet ${{ env.VCPKG_TRIPLET }} --x-install-root="$VCPKG_ROOT/installed"; then
+            find "${VCPKG_ROOT}/" -name "*.log" | while read -r _1; do echo "$_1:"; cat "$_1"; done
+            exit 1
+          fi
+
+      - name: Save vcpkg binary cache
+        uses: ./.github/actions/vcpkg-cache-save
+        with:
+          name: ${{ env.TARGET }}
+
+      - name: Build
+        shell: bash
+        run: |
+          python3 res/inline-sciter.py
+          # Patch sciter x86
+          sed -i 's/branch = "dyn"/branch = "dyn_x86"/g' ./Cargo.toml
+          cargo update -p sciter-rs --precise 674e07d3066ca9a92ced3816203ab6b652629d1e
+          cargo build --locked --features inline,vram,hwcodec --release --bins
+          mkdir -p ./Release
+          mv ./target/release/rustdesk.exe ./Release/rustdesk.exe
+          curl -LJ -o ./Release/sciter.dll https://github.com/c-smile/sciter-sdk/raw/f33df075d9eb2f8d252cb88f1b2c8096e56197ed/bin.win/x32/sciter.dll
+          echo "285f3e6a051a7c61845cd7e4d2120781b6bdf411239f70a85c65b38a52d38f28  ./Release/sciter.dll" | sha256sum -c -
+          curl -LJ -o ./usbmmidd_v2.zip https://github.com/rustdesk-org/rdev/releases/download/usbmmidd_v2/usbmmidd_v2.zip
+          echo "629b51e9944762bae73948171c65d09a79595cf4c771a82ebc003fbba5b24f51  usbmmidd_v2.zip" | sha256sum -c -
+          unzip usbmmidd_v2.zip
+          # Keep the x64 installer: a 32-bit build may run on 64-bit Windows and only the x64 exe can install the driver there.
+          rm -rf ./usbmmidd_v2/deviceinstaller.exe ./usbmmidd_v2/usbmmidd.bat
+          mv ./usbmmidd_v2 ./Release || true
+
+      - name: Build installers
+        shell: bash
+        env:
+          MEMOSOFT_UNATTENDED_PASSWORD: ${{ secrets.MEMOSOFT_PASSWORD_DESATENDIDO }}
+        run: |
+          sed -i '/dpiAware/d' res/manifest.xml
+          pip3 install -r libs/portable/requirements.txt
+          mkdir -p ./SignOutput
+          for app in MemosoftRemoto MemosoftRemoto-Desatendido; do
+            rm -rf ./pkg
+            cp -r ./Release ./pkg
+            # The installer and the app expect the executable to be named <app-name>.exe.
+            mv ./pkg/rustdesk.exe "./pkg/$app.exe"
+            python3 res/memosoft/custom_client.py make "$RUNNER_TEMP/custom_client.sk" "$app" ./pkg/custom.txt
+            pushd ./libs/portable
+            python3 ./generate.py -f ../../pkg/ -o . -e "../../pkg/$app.exe"
+            popd
+            mv ./target/release/rustdesk-portable-packer.exe "./SignOutput/$app-${{ env.VERSION }}-x86.exe"
+          done
+          rm -f "$RUNNER_TEMP/custom_client.sk"
+
+      - name: Upload MemosoftRemoto x86
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: MemosoftRemoto-${{ env.VERSION }}-windows-x86
+          path: ./SignOutput/MemosoftRemoto-${{ env.VERSION }}-x86.exe
+          if-no-files-found: error
+
+      - name: Upload MemosoftRemoto-Desatendido x86
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: MemosoftRemoto-Desatendido-${{ env.VERSION }}-windows-x86
+          path: ./SignOutput/MemosoftRemoto-Desatendido-${{ env.VERSION }}-x86.exe
+          if-no-files-found: error

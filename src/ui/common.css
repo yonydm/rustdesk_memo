@@ -1,15 +1,16 @@
 html {
-    var(accent): #0071ff;
-    var(button): #2C8CFF;
-    var(gray-bg): #eee;
+    /* Memosoft design system: one orange accent, neutral greys */
+    var(accent): #F97316;
+    var(button): #F97316;
+    var(gray-bg): #F2F2F2;
     var(bg): white;
-    var(border): #ccc;
+    var(border): #DEDEDE;
     var(hover-border): #999;
-    var(text): #222;
+    var(text): #171717;
     var(placeholder): #aaa;
-    var(lighter-text): #888;
-    var(light-text): #666;
-    var(menu-hover): #D7E4F2;
+    var(lighter-text): #808080;
+    var(light-text): #636363;
+    var(menu-hover): #F2F2F2;
     var(dark-red): #A72145;
     var(dark-yellow): #FBC732;
     var(dark-blue): #2E2459;
@@ -42,7 +43,7 @@ body {
 
 button.button {
     height: 2em;
-    border-radius: 0.5em;
+    border-radius: 0;
     background: color(button);
     color: color(bg);
     border-color: color(button);
@@ -139,7 +140,7 @@ textarea:empty {
 div.password svg:not(.checkmark) {
     padding-left: 1em;
     size: 16px;
-    color: #ddd;
+    color: color(lighter-text);
     background: none;
     padding-top: 4px!important;
 }
@@ -388,7 +389,7 @@ menu li.line-through, menu li.line-through :hover {
 #tags span {
     background: color(gray-bg);
     display: inline-block;
-    border-radius: 6px;
+    border-radius: 0;
     padding: 3px 0.5em;
     word-wrap: normal;
 }
@@ -484,7 +485,7 @@ div.user-session .title {
 div.user-session select {
   width: 98%;
   height: 2em;
-  border-radius: 0.5em;
+  border-radius: 0;
   border: color(border) solid 1px;
   background: color(bg);
   color: color(text);

@@ -6,7 +6,7 @@ header #screens {
   background: white;
   border: #A9A9A9 1px solid;
   height: 22px;
-  border-radius: 4px;
+  border-radius: 0;
   flow: horizontal;
   border-spacing: 0.5em;
   padding-right: 1em;
