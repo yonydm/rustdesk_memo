@@ -147,7 +147,7 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
         ("Failed to make direct connection to remote desktop", "No se pudo establecer la conexión directa con el escritorio remoto"),
         ("Set Password", "Configurar la contraseña"),
         ("OS Password", "Contraseña del sistema operativo"),
-        ("install_tip", "Debido al Control de cuentas de usuario, es posible que RustDesk no funcione correctamente como escritorio remoto. Para evitar este problema, haga clic en el botón de abajo para instalar RustDesk a nivel de sistema."),
+        ("install_tip", "Para una mejor experiencia, instale la aplicación."),
         ("Click to upgrade", "Clic para actualizar"),
         ("Configure", "Configurar"),
         ("config_acc", "Para controlar su escritorio desde el exterior, debe otorgar permiso a RustDesk de \"Accesibilidad\"."),
