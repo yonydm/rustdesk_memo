@@ -39,7 +39,7 @@ class MsIncomingTip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
+      padding: const EdgeInsets.fromLTRB(20, 16, 25, 4),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -143,7 +143,7 @@ class MsIncomingIdBoard extends StatelessWidget {
   Widget build(BuildContext context) {
     final model = gFFI.serverModel;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 16, 12, 0),
+      padding: const EdgeInsets.fromLTRB(20, 16, 17, 0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -207,7 +207,7 @@ class MsIncomingPasswordBoard extends StatelessWidget {
             return const SizedBox(height: 8);
           }
           return Padding(
-            padding: const EdgeInsets.fromLTRB(20, 20, 12, 8),
+            padding: const EdgeInsets.fromLTRB(20, 20, 17, 8),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -281,7 +281,7 @@ class MsIncomingCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final rule = BorderSide(color: _rule(context), width: 1);
     return Container(
-      margin: EdgeInsets.fromLTRB(20, marginTop, 20, 8),
+      margin: EdgeInsets.fromLTRB(20, marginTop, 25, 8),
       padding: const EdgeInsets.fromLTRB(16, 12, 8, 16),
       decoration: BoxDecoration(
         border: Border(
