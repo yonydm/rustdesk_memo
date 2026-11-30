@@ -258,7 +258,7 @@ class MsIncomingPasswordBoard extends StatelessWidget {
   }
 }
 
-/// Replaces the gradient help card (install, update, errors) in the incoming-only window.
+/// Replaces the gradient help card (install, update, errors) in Memosoft builds.
 class MsIncomingCard extends StatelessWidget {
   final String title;
   final String content;

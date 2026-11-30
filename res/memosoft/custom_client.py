@@ -23,17 +23,24 @@ INCOMING_ONLY = {
     "disable-settings": "Y",
 }
 
+# The Memosoft design system is light-only.
+LIGHT_THEME = {"theme": "light"}
+
 VARIANTS = {
-    "MemosoftRemoto-Soporte": {},
+    "MemosoftRemoto-Soporte": {
+        "override-settings": {**LIGHT_THEME},
+    },
     "MemosoftRemoto": {
         **INCOMING_ONLY,
         "override-settings": {
+            **LIGHT_THEME,
             "verification-method": "use-temporary-password",
         },
     },
     "MemosoftRemoto-Desatendido": {
         **INCOMING_ONLY,
         "override-settings": {
+            **LIGHT_THEME,
             "verification-method": "use-permanent-password",
             "approve-mode": "password",
         },

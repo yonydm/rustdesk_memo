@@ -630,7 +630,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
       }
     }
 
-    if (bind.isIncomingOnly()) {
+    if (bind.isCustomClient()) {
       return MsIncomingCard(
           title: title,
           content: content,

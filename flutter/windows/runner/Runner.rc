@@ -90,12 +90,12 @@ BEGIN
         BLOCK "040904e4"
         BEGIN
             VALUE "CompanyName", "Memosoft" "\0"
-            VALUE "FileDescription", "MemosoftRemoto - Escritorio remoto" "\0"
+            VALUE "FileDescription", "Memosoft REMOTO - Escritorio remoto" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "rustdesk" "\0"
             VALUE "LegalCopyright", "Copyright © 2026 Memosoft. Basado en RustDesk (AGPL-3.0)." "\0"
             VALUE "OriginalFilename", "rustdesk.exe" "\0"
-            VALUE "ProductName", "MemosoftRemoto" "\0"
+            VALUE "ProductName", "Memosoft REMOTO" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

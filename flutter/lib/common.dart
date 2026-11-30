@@ -653,7 +653,7 @@ final ButtonStyle flatButtonStyle = TextButton.styleFrom(
   minimumSize: Size(0, 36),
   padding: EdgeInsets.symmetric(horizontal: 16.0, vertical: 10.0),
   shape: const RoundedRectangleBorder(
-    borderRadius: BorderRadius.all(Radius.circular(2.0)),
+    borderRadius: BorderRadius.all(Radius.zero),
   ),
 );
 
@@ -1046,7 +1046,7 @@ void showToast(String text,
               decoration: BoxDecoration(
                 color: MyTheme.color(context).toastBg,
                 borderRadius: const BorderRadius.all(
-                  Radius.circular(20),
+                  Radius.zero,
                 ),
               ),
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 5),
@@ -3074,7 +3074,7 @@ int versionCmp(String v1, String v2) {
 }
 
 String getWindowName({WindowType? overrideType}) {
-  final name = bind.mainGetAppNameSync();
+  final name = appDisplayName;
   switch (overrideType ?? kWindowType) {
     case WindowType.Main:
       return name;
@@ -3737,7 +3737,7 @@ class ComboBox extends StatelessWidget {
               : MyTheme.border,
         ),
         borderRadius:
-            BorderRadius.circular(8), //border raiuds of dropdown button
+            BorderRadius.zero, //border raiuds of dropdown button
       ),
       height: 42, // should be the height of a TextField
       child: Obx(() => DropdownButton<String>(
@@ -3983,19 +3983,11 @@ Widget buildVirtualWindowFrame(BuildContext context, Widget child) {
           color: Theme.of(context).dividerColor,
           width: stateGlobal.windowBorderWidth.value,
         ),
-        borderRadius: BorderRadius.circular(
-          (stateGlobal.fullscreen.isTrue || stateGlobal.isMaximized.isTrue)
-              ? 0
-              : kFrameBorderRadius,
-        ),
+        borderRadius: BorderRadius.zero,
         boxShadow: boxShadow(),
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(
-          (stateGlobal.fullscreen.isTrue || stateGlobal.isMaximized.isTrue)
-              ? 0
-              : kFrameClipRRectBorderRadius,
-        ),
+        borderRadius: BorderRadius.zero,
         child: child,
       ),
     ),
@@ -4245,6 +4237,14 @@ String get appName {
   return _appName;
 }
 
+// Memosoft: mirrors get_app_display_name() in src/common.rs; the internal name has no spaces.
+String get appDisplayName {
+  const prefix = 'MemosoftRemoto';
+  final name = appName;
+  if (!name.startsWith(prefix)) return name;
+  return 'Memosoft REMOTO${name.substring(prefix.length).replaceAll('-', ' ')}';
+}
+
 String getConnectionText(bool secure, bool direct, String streamType) {
   String connectionText;
   if (secure && direct) {
@@ -4329,7 +4329,7 @@ Widget? buildAvatarWidget({
 
   final radius = borderRadius ?? size / 2;
   return ClipRRect(
-    borderRadius: BorderRadius.circular(radius),
+    borderRadius: BorderRadius.zero,
     child: Image(
       image: imageProvider,
       width: size,

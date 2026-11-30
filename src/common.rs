@@ -1236,6 +1236,32 @@ pub fn get_app_name() -> String {
     hbb_common::config::APP_NAME.read().unwrap().clone()
 }
 
+/// Memosoft: the internal name stays free of spaces because service, pipe and file names
+/// are built from it unquoted; users see "Memosoft REMOTO" (variants: "Memosoft REMOTO Soporte").
+pub fn get_app_display_name() -> String {
+    app_display_name_of(&get_app_name())
+}
+
+fn app_display_name_of(name: &str) -> String {
+    match name.strip_prefix("MemosoftRemoto") {
+        Some(rest) => format!("Memosoft REMOTO{}", rest.replace('-', " ")),
+        None => name.to_owned(),
+    }
+}
+
+#[cfg(test)]
+mod app_display_name_tests {
+    #[test]
+    fn memosoft_variants_get_a_spaced_display_name() {
+        assert_eq!(super::app_display_name_of("MemosoftRemoto"), "Memosoft REMOTO");
+        assert_eq!(
+            super::app_display_name_of("MemosoftRemoto-Soporte"),
+            "Memosoft REMOTO Soporte"
+        );
+        assert_eq!(super::app_display_name_of("RustDesk"), "RustDesk");
+    }
+}
+
 #[inline]
 pub fn is_rustdesk() -> bool {
     hbb_common::config::APP_NAME.read().unwrap().eq("RustDesk")
