@@ -436,6 +436,13 @@ impl Client {
         if config::is_incoming_only() && !is_switch_sides_back(conn_type, &interface).await {
             bail!("Incoming only mode");
         }
+        // Memosoft: connecting to other computers requires a logged in account.
+        if !config::is_incoming_only()
+            && LocalConfig::get_option("access_token").is_empty()
+            && !is_switch_sides_back(conn_type, &interface).await
+        {
+            bail!("ms_login_required_tip");
+        }
         // to-do: remember the port for each peer, so that we can retry easier
         if hbb_common::is_ip_str(peer) {
             return Ok((
@@ -5245,6 +5252,7 @@ pub fn check_if_retry(msgtype: &str, title: &str, text: &str, retry_for_relay: b
                 && !text.to_lowercase().contains("manually")
                 && !text.to_lowercase().contains("restricted")
                 && !text.to_lowercase().contains("incoming only")
+                && !text.contains("ms_login_required_tip")
                 && !text.to_lowercase().contains("not allowed")))
 }
 
@@ -5258,6 +5266,16 @@ mod retry_tests {
             "error",
             "Connection Error",
             "Incoming only mode",
+            false,
+        ));
+    }
+
+    #[test]
+    fn login_required_error_is_not_retryable() {
+        assert!(!check_if_retry(
+            "error",
+            "Connection Error",
+            "ms_login_required_tip",
             false,
         ));
     }

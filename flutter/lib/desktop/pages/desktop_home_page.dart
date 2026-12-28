@@ -24,7 +24,9 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:window_manager/window_manager.dart';
 import 'package:window_size/window_size.dart' as window_size;
 import '../widgets/button.dart';
+import '../widgets/memosoft_account_tile.dart';
 import '../widgets/memosoft_incoming_home.dart';
+import '../widgets/memosoft_login_pane.dart';
 
 class DesktopHomePage extends StatefulWidget {
   const DesktopHomePage({Key? key}) : super(key: key);
@@ -131,6 +133,13 @@ class _DesktopHomePageState extends State<DesktopHomePage>
       ]);
     }
     final textColor = Theme.of(context).textTheme.titleLarge?.color;
+    final content = SingleChildScrollView(
+      controller: _leftPaneScrollController,
+      child: Column(
+        key: _childKey,
+        children: children,
+      ),
+    );
     return ChangeNotifierProvider.value(
       value: gFFI.serverModel,
       child: Container(
@@ -140,18 +149,19 @@ class _DesktopHomePageState extends State<DesktopHomePage>
             : Theme.of(context).colorScheme.background,
         child: Stack(
           children: [
-            Column(
-              children: [
-                SingleChildScrollView(
-                  controller: _leftPaneScrollController,
-                  child: Column(
-                    key: _childKey,
-                    children: children,
-                  ),
+            if (isIncomingOnly)
+              Column(children: [content, Expanded(child: Container())])
+            else
+              Positioned.fill(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(child: content),
+                    // Memosoft: usuario con la sesión iniciada
+                    const MsAccountTile(),
+                  ],
                 ),
-                Expanded(child: Container())
-              ],
-            ),
+              ),
             if (isOutgoingOnly)
               Positioned(
                 bottom: 6,
@@ -188,7 +198,10 @@ class _DesktopHomePageState extends State<DesktopHomePage>
   buildRightPane(BuildContext context) {
     return Container(
       color: Theme.of(context).scaffoldBackgroundColor,
-      child: ConnectionPage(),
+      // Memosoft: sin sesión no se puede conectar a otros equipos; recibir, sí
+      child: Obx(() => gFFI.userModel.isLogin
+          ? const ConnectionPage()
+          : const MsLoginPane()),
     );
   }
 

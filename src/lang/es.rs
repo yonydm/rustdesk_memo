@@ -219,7 +219,7 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
         ("Trust this device", "Confiar en este dispositivo"),
         ("Verification code", "Código de verificación"),
         ("verification_tip", "Se ha detectado un nuevo dispositivo y se ha enviado un código de verificación a la dirección de correo registrada. Introduzca el código de verificación para continuar con el inicio de sesión."),
-        ("Logout", "Salir"),
+        ("Logout", "Cerrar sesión"),
         ("Tags", "Tags"),
         ("Search ID", "Buscar ID"),
         ("whitelist_sep", "Separados por coma, punto y coma, espacio o nueva línea"),
@@ -227,8 +227,8 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
         ("Add Tag", "Agregar tag"),
         ("Unselect all tags", "Deseleccionar todos los tags"),
         ("Network error", "Error de red"),
-        ("Username missed", "Olvidó su nombre de usuario"),
-        ("Password missed", "Olvidó su contraseña"),
+        ("Username missed", "Ingresá tu usuario"),
+        ("Password missed", "Ingresá tu contraseña"),
         ("Wrong credentials", "Credenciales incorrectas"),
         ("The verification code is incorrect or has expired", "El código de verificación es incorrecto o ha caducado"),
         ("Edit Tag", "Editar tag"),
@@ -833,5 +833,7 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
         ("wayland-drm-tip", "Para acceso desatendido en Wayland, pruebe la captura de pantalla DRM o use X11 si no funciona."),
         ("login-wayland-drm-tip", "Para acceder a la pantalla de inicio de sesión de Wayland, pruebe la captura DRM o cámbiela a X11."),
         ("Keyboard mode", "Modo de teclado"),
+        ("ms_login_required_tip", "Iniciá sesión con tu usuario de Memosoft para conectarte a otros equipos."),
+        ("ms_no_api_server_tip", "Falta configurar el servidor API de Memosoft."),
     ].iter().cloned().collect();
 }

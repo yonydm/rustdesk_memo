@@ -1977,7 +1977,10 @@ pub async fn io_loop<T: InvokeUiSession>(handler: Session<T>, round: u32) {
     #[cfg(not(any(target_os = "android", target_os = "ios")))]
     let (sender, mut receiver) = mpsc::unbounded_channel::<Data>();
     *handler.sender.write().unwrap() = Some(sender.clone());
-    let token = LocalConfig::get_option("access_token");
+    // Memosoft: the account token is not sent to the rendezvous server. With a token the client waits
+    // for the server to start a key exchange, which the open source hbbs never does ("Failed to secure
+    // tcp"). Being logged in is still required, see `Client::_start`. More in PLAN-SERVIDOR.md.
+    let token = String::new();
     let key = crate::get_key(false).await;
     #[cfg(not(any(target_os = "android", target_os = "ios")))]
     if handler.is_port_forward() {

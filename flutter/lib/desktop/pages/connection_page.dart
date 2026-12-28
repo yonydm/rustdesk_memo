@@ -14,6 +14,7 @@ import 'package:url_launcher/url_launcher_string.dart';
 import 'package:window_manager/window_manager.dart';
 import 'package:flutter_hbb/models/peer_model.dart';
 
+import 'package:flutter_hbb/desktop/widgets/memosoft_account_tile.dart';
 import '../../common.dart';
 import '../../common/formatter/id_formatter.dart';
 import '../../common/widgets/peer_tab_page.dart';
@@ -38,7 +39,8 @@ class _OnlineStatusWidgetState extends State<OnlineStatusWidget> {
   Timer? _updateTimer;
 
   double get em => 14.0;
-  double? get height => bind.isIncomingOnly() ? null : em * 3;
+  // Memosoft: same height as the account footer of the left pane
+  double? get height => bind.isIncomingOnly() ? null : kMsFooterHeight;
 
   void onUsePublicServerGuide() {
     const url = "https://rustdesk.com/pricing";

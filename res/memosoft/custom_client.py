@@ -26,9 +26,12 @@ INCOMING_ONLY = {
 # The Memosoft design system is light-only.
 LIGHT_THEME = {"theme": "light"}
 
+# Login of the technicians (D:/dev/API, src/modules/remoto). The client appends /api/...
+API_SERVER = os.environ.get("MEMOSOFT_API_SERVER") or "https://api.memosoft.ar/remoto"
+
 VARIANTS = {
     "MemosoftRemoto-Soporte": {
-        "override-settings": {**LIGHT_THEME},
+        "override-settings": {**LIGHT_THEME, "api-server": API_SERVER},
     },
     "MemosoftRemoto": {
         **INCOMING_ONLY,
