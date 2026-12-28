@@ -831,5 +831,13 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
         ("wayland-drm-tip", "לגישה ללא ליווי ב-Wayland, נסה לכידת מסך באמצעות DRM, או השתמש ב-X11 אם זה לא עובד."),
         ("login-wayland-drm-tip", "לגישה למסך ההתחברות של Wayland, נסה לכידת מסך באמצעות DRM או העבר אותו ל-X11."),
         ("Keyboard mode", "מצב מקלדת"),
+        ("ms_google_done_tip", ""),
+        ("ms_google_back_tip", ""),
+        ("ms_google_failed_tip", ""),
+        ("ms_google_no_account_tip", ""),
+        ("ms_google_disabled_tip", ""),
+        ("ms_google_canceled_tip", ""),
+        ("ms_google_timeout_tip", ""),
+        ("ms_google_waiting_tip", ""),
     ].iter().cloned().collect();
 }

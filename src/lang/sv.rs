@@ -831,5 +831,13 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
         ("wayland-drm-tip", "Prova DRM-skärminspelning för obevakad åtkomst på Wayland, eller använd X11 om det inte fungerar."),
         ("login-wayland-drm-tip", "Prova DRM-skärminspelning för att nå Waylands inloggningsskärm, eller byt den till X11."),
         ("Keyboard mode", "Tangentbordsläge"),
+        ("ms_google_done_tip", ""),
+        ("ms_google_back_tip", ""),
+        ("ms_google_failed_tip", ""),
+        ("ms_google_no_account_tip", ""),
+        ("ms_google_disabled_tip", ""),
+        ("ms_google_canceled_tip", ""),
+        ("ms_google_timeout_tip", ""),
+        ("ms_google_waiting_tip", ""),
     ].iter().cloned().collect();
 }

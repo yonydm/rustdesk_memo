@@ -835,5 +835,13 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
         ("Keyboard mode", "Modo de teclado"),
         ("ms_login_required_tip", "Iniciá sesión con tu usuario de Memosoft para conectarte a otros equipos."),
         ("ms_no_api_server_tip", "Falta configurar el servidor API de Memosoft."),
+        ("ms_google_done_tip", "Listo, ya iniciaste sesión. Podés cerrar esta pestaña y volver al programa."),
+        ("ms_google_back_tip", "No se pudo iniciar sesión. Volvé al programa para ver qué pasó. Ya podés cerrar esta pestaña."),
+        ("ms_google_failed_tip", "No se pudo iniciar sesión con Google. Probá de nuevo o entrá con tu usuario y contraseña."),
+        ("ms_google_no_account_tip", "No hay ningún usuario de Memosoft con esa cuenta de Google. Elegí otra o entrá con tu usuario y contraseña."),
+        ("ms_google_disabled_tip", "Tu cuenta está desactivada. Comunicate con el administrador de tu empresa o con Memosoft."),
+        ("ms_google_canceled_tip", "Cancelaste el ingreso con Google."),
+        ("ms_google_timeout_tip", "El ingreso con Google tardó demasiado. Probá de nuevo."),
+        ("ms_google_waiting_tip", "Elegí tu cuenta en el navegador."),
     ].iter().cloned().collect();
 }

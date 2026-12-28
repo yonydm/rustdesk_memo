@@ -240,7 +240,9 @@ class UserModel {
   static Future<List<dynamic>> queryOidcLoginOptions() async {
     final url = await bind.mainGetApiServer();
     if (url.trim().isEmpty) return [];
-    final resp = await http.get(Uri.parse('$url/api/login-options'));
+    // Memosoft: the server offers Google only to the clients that say they support it
+    final query = isDesktop ? '?google=1' : '';
+    final resp = await http.get(Uri.parse('$url/api/login-options$query'));
     const successStatusCodeStart = 200;
     const successStatusCodeEnd = 300;
     if (resp.statusCode < successStatusCodeStart ||

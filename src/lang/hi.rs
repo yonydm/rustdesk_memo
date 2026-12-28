@@ -831,5 +831,13 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
         ("wayland-drm-tip", "Wayland पर अनअटेंडेड एक्सेस के लिए DRM स्क्रीन कैप्चर आज़माएँ, काम न करे तो X11 का उपयोग करें।"),
         ("login-wayland-drm-tip", "Wayland लॉगिन स्क्रीन एक्सेस करने के लिए DRM स्क्रीन कैप्चर आज़माएँ या इसे X11 पर बदलें।"),
         ("Keyboard mode", "कीबोर्ड मोड"),
+        ("ms_google_done_tip", ""),
+        ("ms_google_back_tip", ""),
+        ("ms_google_failed_tip", ""),
+        ("ms_google_no_account_tip", ""),
+        ("ms_google_disabled_tip", ""),
+        ("ms_google_canceled_tip", ""),
+        ("ms_google_timeout_tip", ""),
+        ("ms_google_waiting_tip", ""),
     ].iter().cloned().collect();
 }

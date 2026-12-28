@@ -10,6 +10,8 @@ use std::{
 };
 use url::Url;
 
+mod google;
+
 lazy_static::lazy_static! {
     static ref OIDC_SESSION: Arc<RwLock<OidcSession>> = Arc::new(RwLock::new(OidcSession::new()));
 }
@@ -254,6 +256,9 @@ impl OidcSession {
         remember_me: bool,
         auth_attempt: u64,
     ) {
+        if op == google::OP {
+            return google::auth_task(&api_server, &id, remember_me, auth_attempt);
+        }
         let auth_request_res = Self::auth(&api_server, &op, &id, &uuid);
         log::info!("Request oidc auth result: {:?}", &auth_request_res);
         if !Self::auth_attempt_is_current(auth_attempt) {

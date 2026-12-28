@@ -299,5 +299,13 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
         ("login-wayland-drm-tip", "To access the Wayland login screen, try DRM screen capture or switch it to X11."),
         ("ms_login_required_tip", "Log in with your Memosoft user to connect to other computers."),
         ("ms_no_api_server_tip", "The Memosoft API server is not configured."),
+        ("ms_google_done_tip", "You are logged in. You can close this tab and go back to the program."),
+        ("ms_google_back_tip", "You could not log in. Go back to the program to see why. You can close this tab."),
+        ("ms_google_failed_tip", "Could not log in with Google. Try again, or log in with your user and password."),
+        ("ms_google_no_account_tip", "There is no Memosoft user with that Google account. Choose another one, or log in with your user and password."),
+        ("ms_google_disabled_tip", "Your account is disabled. Contact the administrator of your company or Memosoft."),
+        ("ms_google_canceled_tip", "You canceled the Google login."),
+        ("ms_google_timeout_tip", "The Google login took too long. Try again."),
+        ("ms_google_waiting_tip", "Choose your account in the browser."),
     ].iter().cloned().collect();
 }

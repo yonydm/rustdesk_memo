@@ -92,6 +92,13 @@ Devolver un array de strings. Sin proveedores externos: `[]`.
 
 Cada entrada `"oidc/<nombre>"` agrega un botón "entrar con <nombre>". Usar OIDC implica además el flujo `/api/oidc/auth`, que este documento no cubre.
 
+**Google es la excepción:** `"oidc/google"` no usa ese flujo sino uno propio (`src/hbbs_http/account/google.rs`), con vuelta a un puerto de la misma PC. El cliente pide `/api/login-options?google=1` para avisar que lo sabe usar; sin ese parámetro (versiones anteriores) hay que devolver `[]`.
+
+| Ruta | Método | Qué hace |
+|---|---|---|
+| `/api/google?puerto=&desafio=&id=` | GET | La abre el navegador. Lleva a Google y vuelve a `http://127.0.0.1:<puerto>/callback` con `?code=` o `?error=` (`google`, `cuenta_desactivada`, `sin_cuenta`, `cancelado`) |
+| `/api/google/canje` | POST | `{ "code", "verificador" }` (PKCE S256). Responde lo mismo que `/api/login`, con `"info": {}` dentro de `user` |
+
 ### POST /api/login
 
 Pedido:
@@ -384,7 +391,7 @@ Si una de estas rutas responde 404, el cliente sigue funcionando:
 | Ruta | Para qué sirve | Motivo para omitirla |
 |---|---|---|
 | `/api/sysinfo_ver` | Evitar reenviar sysinfo sin cambios | Solo se usa con servidores públicos |
-| `/api/oidc/auth`, `/api/oidc/callback` | "Entrar con Google/Microsoft…" | Se usa usuario y contraseña de Memosoft |
+| `/api/oidc/auth`, `/api/oidc/callback` | "Entrar con Microsoft, GitHub…" | Se usa usuario y contraseña de Memosoft, o Google (sección de `/api/login-options`) |
 | `/api/record` | Subir grabaciones de sesión | Función de Server Pro, no necesaria |
 | `/api/devices/cli`, `/api/devices/deploy` | Despliegue masivo por línea de comandos | Se distribuyen instaladores |
 | `/api/switch` | Cambio de servidor firmado | No aplica |

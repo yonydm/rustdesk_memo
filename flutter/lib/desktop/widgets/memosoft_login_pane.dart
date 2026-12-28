@@ -6,6 +6,7 @@ import 'package:flutter_hbb/common.dart';
 import 'package:flutter_hbb/common/hbbs/hbbs.dart';
 import 'package:flutter_hbb/common/widgets/login.dart';
 import 'package:flutter_hbb/common/widgets/memosoft_design.dart';
+import 'package:flutter_hbb/desktop/widgets/memosoft_google_login.dart';
 import 'package:flutter_hbb/models/platform_model.dart';
 import 'package:flutter_hbb/models/user_model.dart';
 import 'package:get/get.dart';
@@ -28,16 +29,19 @@ class _MsLoginPaneState extends State<MsLoginPane> {
   String? _usernameMsg;
   String? _passwordMsg;
   bool _isInProgress = false;
+  late final _google = MsGoogleLogin(_curOP);
 
   @override
   void initState() {
     super.initState();
     _username.addListener(_clearMessages);
     _password.addListener(_clearMessages);
+    _google.load();
   }
 
   @override
   void dispose() {
+    _google.dispose();
     _username.dispose();
     _password.dispose();
     _userFocusNode.dispose();
@@ -51,7 +55,7 @@ class _MsLoginPaneState extends State<MsLoginPane> {
   }
 
   Future<void> _login() async {
-    if (_isInProgress) return;
+    if (_isInProgress || _curOP.value.isNotEmpty) return;
     if (_username.text.trim().isEmpty) {
       setState(() => _usernameMsg = translate('Username missed'));
       return;
@@ -139,6 +143,7 @@ class _MsLoginPaneState extends State<MsLoginPane> {
                   onLogin: _login,
                   userFocusNode: _userFocusNode,
                 ),
+                MsGoogleLoginButton(login: _google, enabled: !_isInProgress),
               ],
             ),
           ),
