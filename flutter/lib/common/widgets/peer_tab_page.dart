@@ -140,12 +140,16 @@ class _PeerTabPageState extends State<PeerTabPage>
     final model = Provider.of<PeerTabModel>(context);
     var counter = -1;
     final colors = MsColors.of(context);
-    // Memosoft: `Segmentos`. Only the selected one shows its name, when there is room for it.
+    // Memosoft: `Segmentos`. The name of the selected one goes outside, so that the
+    // buttons keep their size and place when switching.
     return LayoutBuilder(builder: (context, constraints) {
-      final showName = constraints.maxWidth >
-          model.visibleEnabledOrderedIndexs.length * 40 + 140;
-      return Align(
+      final count = model.visibleEnabledOrderedIndexs.length;
+      final showName = constraints.maxWidth > count * 40 + 140;
+      final buttonWidth =
+          ((constraints.maxWidth - 8) / count).clamp(20.0, 40.0);
+      final segments = Align(
           alignment: Alignment.centerLeft,
+          widthFactor: showName ? 1 : null,
           child: Container(
               padding: const EdgeInsets.all(4),
               decoration: BoxDecoration(
@@ -178,32 +182,18 @@ class _PeerTabPageState extends State<PeerTabPage>
                                 borderRadius: MsRadius.inner,
                                 hoverColor: Colors.transparent,
                                 child: Container(
+                                  width: buttonWidth,
                                   height: 32,
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 12),
                                   decoration: (hover.value
                                       ? (selected ? decoBorder : deco)
                                       : (selected ? decoBorder : null)),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Icon(model.tabIcon(t),
-                                          size: 16,
-                                          color: selected
-                                              ? colors.brand
-                                              : hover.value
-                                                  ? colors.ink
-                                                  : colors.muted),
-                                      if (selected && showName)
-                                        Text(
-                                          model.tabTooltip(t),
-                                          style: TextStyle(
-                                              fontSize: 13,
-                                              fontWeight: FontWeight.w500,
-                                              color: colors.ink),
-                                        ).marginOnly(left: 8),
-                                    ],
-                                  ),
+                                  child: Icon(model.tabIcon(t),
+                                      size: 16,
+                                      color: selected
+                                          ? colors.brand
+                                          : hover.value
+                                              ? colors.ink
+                                              : colors.muted),
                                 ),
                                 onTap: isOptionFixed(kOptionPeerTabIndex)
                                     ? null
@@ -217,6 +207,19 @@ class _PeerTabPageState extends State<PeerTabPage>
                               ),
                             )));
                   }).toList())));
+      if (!showName || count == 0) return segments;
+      return Row(children: [
+        segments,
+        Expanded(
+          child: Text(
+            model.tabTooltip(model.currentTab),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+                fontSize: 13, fontWeight: FontWeight.w500, color: colors.ink),
+          ).marginSymmetric(horizontal: 12),
+        ),
+      ]);
     });
   }
 
