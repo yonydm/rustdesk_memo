@@ -18,22 +18,26 @@ const double kMsTabsStart = kMsSideWidth + 28;
 
 const _kJoinRadius = Radius.circular(12);
 
-/// Logo at the left end of the title bar. It takes the room above the side bar, and shrinks when
-/// there are no tabs after it and the window is narrow (incoming-only build).
+/// Logo in the title bar, centered above the side bar. When there are no tabs after it and the
+/// window is narrow (incoming-only build) it goes to the left end and shrinks.
 class MsBarLogo extends StatelessWidget {
   const MsBarLogo({Key? key}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
+    final narrow = MediaQuery.of(context).size.width < kMsTabsStart * 2;
     // loadLogo() brings a margin of 12 at the top and the sides
     final logo = Padding(
-      padding: const EdgeInsets.only(left: 14, bottom: 12),
+      padding: EdgeInsets.only(
+          left: narrow ? 14 : 0,
+          right: narrow ? 0 : kMsTabsStart - kMsSideWidth,
+          bottom: 12),
       child: Align(
-        alignment: Alignment.centerLeft,
-        child: SizedBox(height: 32, child: loadLogo()),
+        alignment: narrow ? Alignment.centerLeft : Alignment.center,
+        child: SizedBox(height: narrow ? 32 : 44, child: loadLogo()),
       ),
     );
-    return MediaQuery.of(context).size.width < kMsTabsStart * 2
+    return narrow
         ? Flexible(flex: 100, child: logo)
         : SizedBox(width: kMsTabsStart, child: logo);
   }
