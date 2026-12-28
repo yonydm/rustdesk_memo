@@ -25,6 +25,7 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_hbb/common/widgets/memosoft_design.dart';
 
 import '../../../common.dart';
 import '../../../consts.dart';
@@ -396,7 +397,7 @@ class KeyboardShortcutsPageBodyState extends State<KeyboardShortcutsPageBody> {
           IconButton(
             tooltip: widget.editButtonHint ?? translate('Edit'),
             onPressed: () => _onEdit(entry),
-            icon: const Icon(Icons.edit_outlined, size: 18),
+            icon: const Icon(MsIcons.pencil, size: 18),
           ),
           SizedBox(
             width: 40,
@@ -404,7 +405,7 @@ class KeyboardShortcutsPageBodyState extends State<KeyboardShortcutsPageBody> {
                 ? IconButton(
                     tooltip: translate('Clear'),
                     onPressed: () => _onClear(entry),
-                    icon: const Icon(Icons.close, size: 18),
+                    icon: const Icon(MsIcons.x, size: 18),
                   )
                 : const SizedBox.shrink(),
           ),
@@ -437,13 +438,13 @@ class KeyboardShortcutsPageBodyState extends State<KeyboardShortcutsPageBody> {
           IconButton(
             tooltip: widget.editButtonHint ?? translate('Edit'),
             onPressed: () => _onEdit(entry),
-            icon: const Icon(Icons.edit_outlined),
+            icon: const Icon(MsIcons.pencil),
           ),
           if (hasBinding)
             IconButton(
               tooltip: translate('Clear'),
               onPressed: () => _onClear(entry),
-              icon: const Icon(Icons.close),
+              icon: const Icon(MsIcons.x),
             )
           else
             const SizedBox(width: 48),
@@ -471,7 +472,7 @@ class InfoTooltipIcon extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 6),
         child: Icon(
-          Icons.help_outline,
+          MsIcons.info,
           size: 16,
           color: Theme.of(context).hintColor,
         ),

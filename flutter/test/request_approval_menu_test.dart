@@ -3,6 +3,7 @@ import 'dart:ui' show PointerDeviceKind;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_hbb/common/widgets/memosoft_design.dart';
 import 'package:flutter_hbb/desktop/widgets/material_mod_popup_menu.dart'
     as mod_menu;
 import 'package:flutter_hbb/desktop/widgets/popup_menu.dart';
@@ -232,7 +233,7 @@ void main() {
         of: find.text('Connect').last,
         matching: find.byWidgetPredicate(
             (widget) => widget is mod_menu.PopupMenuItem<String>)));
-    expect(submenu.left, closeTo(0, 0.01));
+    expect(submenu.left, closeTo(4, 0.01));
     expect(submenu.right, lessThanOrEqualTo(500));
     await tester.tapAt(const Offset(2, 2));
     await tester.pumpAndSettle();
@@ -361,7 +362,7 @@ void main() {
           theme: theme, padding: padding, includeRelay: true);
       expect(tester.getTopLeft(find.text('Request approval')).dx,
           tester.getTopLeft(find.text('Connect')).dx);
-      expect(tester.getCenter(find.byIcon(Icons.keyboard_arrow_right)).dx,
+      expect(tester.getCenter(find.byIcon(MsIcons.chevronRight)).dx,
           closeTo(tester.getCenter(find.byType(Checkbox)).dx, 0.01));
       await tester.tap(find.text('Rename'));
       await tester.pumpAndSettle();
@@ -379,7 +380,7 @@ void main() {
     ]) {
       final actions = <String>[];
       await openMenu(tester, actions);
-      expect(find.byIcon(Icons.keyboard_arrow_right), findsOneWidget);
+      expect(find.byIcon(MsIcons.chevronRight), findsOneWidget);
       final left = tester.getTopLeft(find.text('Rename')).dx;
       for (final row in ['Connect', 'Transfer file', 'View camera', 'RDP']) {
         expect(tester.getTopLeft(find.text(row)).dx, left);
@@ -401,7 +402,7 @@ void main() {
       await openMenu(tester, actions);
       await tester.tap(i.isEven
           ? find.text('Request approval')
-          : find.byIcon(Icons.keyboard_arrow_right));
+          : find.byIcon(MsIcons.chevronRight));
       await tester.pumpAndSettle();
       expect(actions, isEmpty);
       for (final title in connectionTypes) {

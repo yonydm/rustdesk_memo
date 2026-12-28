@@ -5,7 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_hbb/common.dart';
 import 'package:flutter_hbb/common/hbbs/hbbs.dart';
 import 'package:flutter_hbb/common/widgets/login.dart';
-import 'package:flutter_hbb/desktop/pages/connection_page.dart';
+import 'package:flutter_hbb/common/widgets/memosoft_design.dart';
 import 'package:flutter_hbb/models/platform_model.dart';
 import 'package:flutter_hbb/models/user_model.dart';
 import 'package:get/get.dart';
@@ -101,65 +101,49 @@ class _MsLoginPaneState extends State<MsLoginPane> {
 
   @override
   Widget build(BuildContext context) {
-    final titleColor = Theme.of(context).textTheme.titleLarge?.color;
-    return Column(
-      children: [
-        Expanded(
-          child: Center(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(24),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 360),
-                child: Focus(
-                  onKeyEvent: (_, event) {
-                    if (event is KeyDownEvent &&
-                        (event.logicalKey == LogicalKeyboardKey.enter ||
-                            event.logicalKey ==
-                                LogicalKeyboardKey.numpadEnter)) {
-                      _login();
-                      return KeyEventResult.handled;
-                    }
-                    return KeyEventResult.ignored;
-                  },
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Text(
-                        translate('Login'),
-                        style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w600,
-                            color: titleColor),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        translate('ms_login_required_tip'),
-                        style: TextStyle(
-                            fontSize: 13,
-                            height: 1.5,
-                            color: titleColor?.withOpacity(0.7)),
-                      ),
-                      const SizedBox(height: 12),
-                      LoginWidgetUserPass(
-                        username: _username,
-                        pass: _password,
-                        usernameMsg: _usernameMsg,
-                        passMsg: _passwordMsg,
-                        isInProgress: _isInProgress,
-                        curOP: _curOP,
-                        onLogin: _login,
-                        userFocusNode: _userFocusNode,
-                      ),
-                    ],
-                  ),
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(24),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 320),
+          child: Focus(
+            onKeyEvent: (_, event) {
+              if (event is KeyDownEvent &&
+                  (event.logicalKey == LogicalKeyboardKey.enter ||
+                      event.logicalKey == LogicalKeyboardKey.numpadEnter)) {
+                _login();
+                return KeyEventResult.handled;
+              }
+              return KeyEventResult.ignored;
+            },
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                MsPageTitle(translate('Login')),
+                const SizedBox(height: 8),
+                Text(
+                  translate('ms_login_required_tip'),
+                  style: TextStyle(
+                      fontSize: 14,
+                      height: 20 / 14,
+                      color: MsColors.of(context).muted),
                 ),
-              ),
+                const SizedBox(height: 16),
+                LoginWidgetUserPass(
+                  username: _username,
+                  pass: _password,
+                  usernameMsg: _usernameMsg,
+                  passMsg: _passwordMsg,
+                  isInProgress: _isInProgress,
+                  curOP: _curOP,
+                  onLogin: _login,
+                  userFocusNode: _userFocusNode,
+                ),
+              ],
             ),
           ),
         ),
-        const Divider(height: 1),
-        OnlineStatusWidget(),
-      ],
+      ),
     );
   }
 }

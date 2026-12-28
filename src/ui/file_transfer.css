@@ -79,7 +79,7 @@ table.has_current thead th:current {
 }
 
 table tr:nth-child(odd) { background-color: white; } /* each odd row */
-table tr:nth-child(even) { background-color: #F4F5F6; } /* each even row */
+table tr:nth-child(even) { background-color: color(gray-bg); } /* each even row */
 
 table.has_current tr:current /* current row */
 {
@@ -146,12 +146,13 @@ div.toolbar .spacer {
 
 div.toolbar > div.button {
   padding: 4px 8px;
+  border-radius: 8px;
   opacity: 0.66;
 }
 
 div.toolbar > div.button:active {
   opacity: 1;
-  background-color: #ddd;
+  background-color: color(border);
 }
 
 div.toolbar > div.button:hover {
@@ -169,6 +170,7 @@ div.remote > div.send svg {
 
 div.navbar {
   border: color(border) solid 1px;
+  border-radius: 12px;
   padding: 4px 0;
 }
 

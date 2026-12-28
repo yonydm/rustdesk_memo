@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hbb/common.dart';
 import 'package:flutter_hbb/common/widgets/dialog.dart';
+import 'package:flutter_hbb/common/widgets/memosoft_design.dart';
 import 'package:flutter_hbb/consts.dart';
 import 'package:flutter_hbb/models/state_model.dart';
 import 'package:flutter_hbb/desktop/widgets/tabbar_widget.dart';
@@ -52,8 +53,8 @@ class _TerminalTabPageState extends State<TerminalTabPage> {
         canConfigurePermission: _canConfigureTerminalClipboardPermission,
       );
 
-  static const IconData selectedIcon = Icons.terminal;
-  static const IconData unselectedIcon = Icons.terminal_outlined;
+  static const IconData selectedIcon = MsIcons.squareTerminal;
+  static const IconData unselectedIcon = MsIcons.squareTerminal;
   int _nextTerminalId = 1;
   // Lightweight idempotency guard for async close operations
   final Set<String> _closingTabs = {};
@@ -162,7 +163,7 @@ class _TerminalTabPageState extends State<TerminalTabPage> {
       toastBuilder: (_) => AnimatedBuilder(
         animation: _terminalClipboardNotice,
         builder: (_, __) => MaterialBanner(
-          leading: const Icon(Icons.content_copy_outlined),
+          leading: const Icon(MsIcons.copy),
           content: Text(translate(kTerminalClipboardNoticeMessageKey)),
           actions: [
             TextButton(

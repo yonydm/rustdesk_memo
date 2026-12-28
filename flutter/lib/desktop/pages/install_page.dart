@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hbb/common.dart';
+import 'package:flutter_hbb/common/widgets/memosoft_design.dart';
 import 'package:flutter_hbb/desktop/widgets/install_directory_confirmation.dart';
 import 'package:flutter_hbb/desktop/widgets/tabbar_widget.dart';
 import 'package:flutter_hbb/models/platform_model.dart';
@@ -73,12 +74,6 @@ class _InstallPageBodyState extends State<_InstallPageBody>
   final RxBool btnEnabled = true.obs;
   final RxBool cancelEnabled = true.obs;
 
-  // todo move to theme.
-  final buttonStyle = OutlinedButton.styleFrom(
-    textStyle: TextStyle(fontSize: 14, fontWeight: FontWeight.normal),
-    padding: EdgeInsets.symmetric(vertical: 15, horizontal: 12),
-  );
-
   _InstallPageBodyState() {
     controller = TextEditingController(text: bind.installInstallPath());
     final installOptions = jsonDecode(bind.installInstallOptions());
@@ -133,7 +128,7 @@ class _InstallPageBodyState extends State<_InstallPageBody>
   InkWell Option(RxBool option, {String label = ''}) {
     return InkWell(
       // todo mouseCursor: "SystemMouseCursors.forbidden" or no cursor on btnEnabled == false
-      borderRadius: BorderRadius.zero,
+      borderRadius: MsRadius.piece,
       onTap: () => btnEnabled.value ? option.value = !option.value : null,
       child: Row(
         children: [
@@ -156,15 +151,13 @@ class _InstallPageBodyState extends State<_InstallPageBody>
   @override
   Widget build(BuildContext context) {
     final double em = 13;
-    final isDarkTheme = MyTheme.currentThemeMode() == ThemeMode.dark;
     return Scaffold(
         backgroundColor: null,
         body: SingleChildScrollView(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(translate('Installation'),
-                  style: Theme.of(context).textTheme.headlineMedium),
+              MsPageTitle(translate('Installation')),
               Table(
                 columnWidths: const {
                   0: IntrinsicColumnWidth(),
@@ -180,15 +173,15 @@ class _InstallPageBodyState extends State<_InstallPageBody>
                         controller: controller,
                         readOnly: true,
                         decoration: InputDecoration(
-                          contentPadding: EdgeInsets.all(0.75 * em),
+                          contentPadding: EdgeInsets.symmetric(
+                              horizontal: 12, vertical: 14),
                         ),
                       ).workaroundFreezeLinuxMint().marginOnly(right: 10),
                       Obx(
                         () => OutlinedButton.icon(
-                          icon: Icon(Icons.folder_outlined, size: 16),
+                          icon: Icon(MsIcons.folder, size: 16),
                           onPressed:
                               btnEnabled.value ? selectInstallPath : null,
-                          style: buttonStyle,
                           label: Text(translate('Change Path')),
                         ),
                       ),
@@ -213,18 +206,16 @@ class _InstallPageBodyState extends State<_InstallPageBody>
                   .marginOnly(bottom: 7),
               Option(printer, label: 'Install {$appName} Printer'),
               Container(
-                  padding: EdgeInsets.all(12),
+                  padding: EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: isDarkTheme
-                        ? Color.fromARGB(135, 87, 87, 90)
-                        : Colors.grey[100],
-                    borderRadius: BorderRadius.zero,
-                    border: Border.all(color: Colors.grey),
+                    color: MsColors.of(context).band,
+                    borderRadius: MsRadius.piece,
                   ),
                   child: Row(
                     children: [
-                      Icon(Icons.info_outline_rounded, size: 32)
-                          .marginOnly(right: 16),
+                      Icon(MsIcons.info,
+                              size: 20, color: MsColors.of(context).brand)
+                          .marginOnly(right: 12),
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -237,7 +228,7 @@ class _InstallPageBodyState extends State<_InstallPageBody>
                             child: Tooltip(
                               message: 'https://rustdesk.com/privacy.html',
                               child: Row(children: [
-                                Icon(Icons.launch_outlined, size: 16)
+                                Icon(MsIcons.externalLink, size: 16)
                                     .marginOnly(right: 5),
                                 Text(
                                   translate('End-user license agreement'),
@@ -261,32 +252,29 @@ class _InstallPageBodyState extends State<_InstallPageBody>
                   ),
                   Obx(
                     () => OutlinedButton.icon(
-                      icon: Icon(Icons.close_rounded, size: 16),
+                      icon: Icon(MsIcons.x, size: 16),
                       label: Text(translate('Cancel')),
                       onPressed: cancelEnabled.value
                           ? () => windowManager.close()
                           : null,
-                      style: buttonStyle,
                     ).marginOnly(right: 10),
                   ),
                   Obx(
                     () => ElevatedButton.icon(
-                      icon: Icon(Icons.done_rounded, size: 16),
+                      icon: Icon(MsIcons.check, size: 16),
                       label: Text(translate('Accept and Install')),
                       onPressed: btnEnabled.value ? install : null,
-                      style: buttonStyle,
                     ),
                   ),
                   Offstage(
                     offstage: bind.installShowRunWithoutInstall(),
                     child: Obx(
                       () => OutlinedButton.icon(
-                        icon: Icon(Icons.screen_share_outlined, size: 16),
+                        icon: Icon(MsIcons.screenShare, size: 16),
                         label: Text(translate('Run without install')),
                         onPressed: btnEnabled.value
                             ? () => bind.installRunWithoutInstall()
                             : null,
-                        style: buttonStyle,
                       ).marginOnly(left: 10),
                     ),
                   ),

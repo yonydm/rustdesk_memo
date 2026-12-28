@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_hbb/common/widgets/memosoft_design.dart';
 import 'package:flutter_hbb/consts.dart';
 import 'package:flutter_hbb/main.dart';
 import 'package:flutter_hbb/mobile/pages/settings_page.dart';
@@ -383,7 +384,7 @@ class ServerModel with ChangeNotifier {
         submit() => close(true);
         return CustomAlertDialog(
           title: Row(children: [
-            const Icon(Icons.warning_amber_sharp,
+            const Icon(MsIcons.triangleAlert,
                 color: Colors.redAccent, size: 28),
             const SizedBox(width: 10),
             Text(translate("Warning")),
@@ -418,7 +419,7 @@ class ServerModel with ChangeNotifier {
         submit() => close(true);
         return CustomAlertDialog(
           title: Row(children: [
-            const Icon(Icons.warning_amber_sharp,
+            const Icon(MsIcons.triangleAlert,
                 color: Colors.redAccent, size: 28),
             const SizedBox(width: 10),
             Text(translate("Warning")),
@@ -649,7 +650,7 @@ class ServerModel with ChangeNotifier {
         title:
             Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
           Text(translate(title)),
-          IconButton(onPressed: close, icon: const Icon(Icons.close))
+          IconButton(onPressed: close, icon: const Icon(MsIcons.x))
         ]),
         content: Column(
           mainAxisSize: MainAxisSize.min,

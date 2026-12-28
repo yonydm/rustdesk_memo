@@ -27,7 +27,7 @@ class MenuButton extends StatefulWidget {
 
 class _MenuButtonState extends State<MenuButton> {
   bool _isHover = false;
-  final double _borderRadius = 8.0;
+  final double _borderRadius = 12.0;
 
   @override
   Widget build(BuildContext context) {
@@ -40,7 +40,7 @@ class _MenuButtonState extends State<MenuButton> {
           type: MaterialType.transparency,
           child: Container(
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.zero,
+              borderRadius: BorderRadius.circular(_borderRadius),
               color: _isHover ? widget.hoverColor : widget.color,
             ),
             child: InkWell(
@@ -50,7 +50,7 @@ class _MenuButtonState extends State<MenuButton> {
                   _isHover = val;
                 });
               },
-              borderRadius: BorderRadius.zero,
+              borderRadius: BorderRadius.circular(_borderRadius),
               splashColor: widget.splashColor,
               enableFeedback: widget.enableFeedback,
               onTap: widget.onPressed,

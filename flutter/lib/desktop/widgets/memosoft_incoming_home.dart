@@ -3,30 +3,20 @@ import 'dart:ui' show FontFeature;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hbb/common.dart';
+import 'package:flutter_hbb/common/widgets/memosoft_design.dart';
+import 'package:flutter_hbb/desktop/pages/desktop_setting_page.dart';
 import 'package:flutter_hbb/desktop/pages/desktop_tab_page.dart';
 import 'package:flutter_hbb/models/platform_model.dart';
 import 'package:flutter_hbb/models/server_model.dart';
 import 'package:get/get.dart';
 import 'package:provider/provider.dart';
 
-// Home window of the incoming-only build (the one Memosoft hands to its customers), drawn
-// with the Memosoft design system: a small uppercase label over a 1 px rule with a 32 px
-// accent run, tabular figures, and square icon buttons that turn orange on hover.
+// "Your desktop" of the home window, with the Memosoft design system: the side bar of the full
+// client and the whole window of the incoming-only build (the one handed to the customers).
 
-bool _isDark(BuildContext context) =>
-    Theme.of(context).brightness == Brightness.dark;
-
-Color _muted(BuildContext context) =>
-    _isDark(context) ? const Color(0xFF808080) : MyTheme.mutedForeground;
-
-Color _rule(BuildContext context) =>
-    _isDark(context) ? MyTheme.darkBorder : MyTheme.border;
-
-TextStyle _labelStyle(BuildContext context) => TextStyle(
-    fontSize: 11,
-    fontWeight: FontWeight.w500,
-    letterSpacing: 1.54,
-    color: _muted(context));
+const _kInset = 24.0;
+// The icon buttons have 8 px of air around the icon
+const _kActionsInset = _kInset - 8;
 
 void _copy(String text) {
   Clipboard.setData(ClipboardData(text: text));
@@ -34,29 +24,30 @@ void _copy(String text) {
 }
 
 class MsIncomingTip extends StatelessWidget {
-  const MsIncomingTip({Key? key}) : super(key: key);
+  final String title;
+  final String tip;
+
+  const MsIncomingTip(
+      {Key? key,
+      this.title = 'incoming_only_title',
+      this.tip = 'incoming_only_desk_tip'})
+      : super(key: key);
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 16, 25, 4),
+      padding: const EdgeInsets.fromLTRB(_kInset, _kInset, _kInset, 0),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (title.isNotEmpty) MsSectionTitle(translate(title)),
+          if (title.isNotEmpty) const SizedBox(height: 4),
           Text(
-            translate('incoming_only_title'),
+            translate(tip),
             style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w600,
-                letterSpacing: -0.27,
-                height: 1.2,
-                color: Theme.of(context).textTheme.titleLarge?.color),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            translate('incoming_only_desk_tip'),
-            style:
-                TextStyle(fontSize: 13, height: 1.5, color: _muted(context)),
+                fontSize: 13,
+                height: 18 / 13,
+                color: MsColors.of(context).mutedFrame),
           ),
         ],
       ),
@@ -64,73 +55,65 @@ class MsIncomingTip extends StatelessWidget {
   }
 }
 
-class _MsSectionHeader extends StatelessWidget {
+/// A value the customer reads aloud, under its small uppercase label.
+class _MsBoard extends StatelessWidget {
   final String label;
+  final TextEditingController controller;
+  final TextStyle style;
+  final bool canCopy;
+  final List<Widget> actions;
 
-  const _MsSectionHeader({required this.label});
+  const _MsBoard(
+      {required this.label,
+      required this.controller,
+      required this.style,
+      required this.canCopy,
+      required this.actions});
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(
-          label.toUpperCase(),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: _labelStyle(context),
-        ),
-        const SizedBox(height: 6),
-        SizedBox(
-          height: 2,
-          child: Stack(
-            children: [
-              Align(
-                alignment: Alignment.bottomLeft,
-                child: Container(height: 1, color: _rule(context)),
-              ),
-              Container(width: 32, height: 2, color: MyTheme.accent),
-            ],
+    final colors = MsColors.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(_kInset, 20, _kActionsInset, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              label.toUpperCase(),
+              style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w500,
+                  letterSpacing: 1.54,
+                  color: colors.mutedFrame),
+            ),
           ),
-        ),
-      ],
-    );
-  }
-}
-
-class _MsIconButton extends StatefulWidget {
-  final IconData icon;
-  final String tooltip;
-  final VoidCallback onPressed;
-
-  const _MsIconButton(
-      {required this.icon, required this.tooltip, required this.onPressed});
-
-  @override
-  State<_MsIconButton> createState() => _MsIconButtonState();
-}
-
-class _MsIconButtonState extends State<_MsIconButton> {
-  bool _hover = false;
-
-  @override
-  Widget build(BuildContext context) {
-    return Tooltip(
-      message: widget.tooltip,
-      child: MouseRegion(
-        cursor: SystemMouseCursors.click,
-        onEnter: (_) => setState(() => _hover = true),
-        onExit: (_) => setState(() => _hover = false),
-        child: GestureDetector(
-          onTap: widget.onPressed,
-          child: Container(
-            width: 36,
+          SizedBox(
             height: 36,
-            color: _hover ? Theme.of(context).hoverColor : Colors.transparent,
-            child: Icon(widget.icon,
-                size: 16, color: _hover ? MyTheme.accent : _muted(context)),
+            child: Row(
+              children: [
+                Expanded(
+                  child: GestureDetector(
+                    onDoubleTap: canCopy ? () => _copy(controller.text) : null,
+                    child: ValueListenableBuilder<TextEditingValue>(
+                      valueListenable: controller,
+                      builder: (context, value, _) => FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(value.text,
+                            style: style.copyWith(color: colors.ink)),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 4),
+                ...actions,
+              ],
+            ),
           ),
-        ),
+        ],
       ),
     );
   }
@@ -142,51 +125,29 @@ class MsIncomingIdBoard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final model = gFFI.serverModel;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 16, 17, 0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          _MsSectionHeader(label: translate('ID')),
-          SizedBox(
-            height: 44,
-            child: Row(
-              children: [
-                Expanded(
-                  child: GestureDetector(
-                    onDoubleTap: () => _copy(model.serverId.text),
-                    child: ValueListenableBuilder<TextEditingValue>(
-                      valueListenable: model.serverId,
-                      builder: (context, value, _) => FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: Alignment.centerLeft,
-                        child: Text(
-                          value.text,
-                          style: const TextStyle(
-                              fontSize: 24,
-                              fontWeight: FontWeight.w600,
-                              letterSpacing: -0.36,
-                              fontFeatures: [FontFeature.tabularFigures()]),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                _MsIconButton(
-                  icon: Icons.content_copy_outlined,
-                  tooltip: translate('Copy to clipboard'),
-                  onPressed: () => _copy(model.serverId.text),
-                ),
-                _MsIconButton(
-                  icon: Icons.more_vert,
-                  tooltip: translate('Settings'),
-                  onPressed: DesktopTabPage.onAddSetting,
-                ),
-              ],
-            ),
-          ).marginOnly(top: 6),
-        ],
-      ),
+    return _MsBoard(
+      label: translate('ID'),
+      controller: model.serverId,
+      canCopy: true,
+      style: const TextStyle(
+          fontSize: 24,
+          fontWeight: FontWeight.w600,
+          letterSpacing: -0.48,
+          fontFeatures: [FontFeature.tabularFigures()]),
+      actions: [
+        MsIconButton(
+          icon: MsIcons.copy,
+          tooltip: translate('Copy to clipboard'),
+          onPressed: () => _copy(model.serverId.text),
+        ),
+        // The full client has it in the title bar
+        if (bind.isIncomingOnly())
+          MsIconButton(
+            icon: MsIcons.settings,
+            tooltip: translate('Settings'),
+            onPressed: DesktopTabPage.onAddSetting,
+          ),
+      ],
     );
   }
 }
@@ -200,65 +161,51 @@ class MsIncomingPasswordBoard extends StatelessWidget {
       value: gFFI.serverModel,
       child: Consumer<ServerModel>(
         builder: (context, model, child) {
+          final isIncomingOnly = bind.isIncomingOnly();
           final showOneTime = model.approveMode != 'click' &&
               model.verificationMethod != kUsePermanentPassword;
           // The unattended build uses a preset password the customer never has to pass on.
-          if (!showOneTime) {
-            return const SizedBox(height: 8);
+          if (!showOneTime && isIncomingOnly) {
+            return const SizedBox(height: 24);
           }
-          return Padding(
-            padding: const EdgeInsets.fromLTRB(20, 20, 17, 8),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _MsSectionHeader(label: translate('One-time Password')),
-                SizedBox(
-                  height: 44,
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: GestureDetector(
-                          onDoubleTap: () => _copy(model.serverPasswd.text),
-                          child: ValueListenableBuilder<TextEditingValue>(
-                            valueListenable: model.serverPasswd,
-                            builder: (context, value, _) => FittedBox(
-                              fit: BoxFit.scaleDown,
-                              alignment: Alignment.centerLeft,
-                              child: Text(
-                                value.text,
-                                style: const TextStyle(
-                                    fontFamily: 'GeistMono',
-                                    fontSize: 20,
-                                    fontWeight: FontWeight.w500,
-                                    letterSpacing: 0.5),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                      _MsIconButton(
-                        icon: Icons.refresh,
-                        tooltip: translate('Refresh Password'),
-                        onPressed: () => bind.mainUpdateTemporaryPassword(),
-                      ),
-                      _MsIconButton(
-                        icon: Icons.content_copy_outlined,
-                        tooltip: translate('Copy to clipboard'),
-                        onPressed: () => _copy(model.serverPasswd.text),
-                      ),
-                    ],
-                  ),
-                ).marginOnly(top: 6),
-              ],
-            ),
-          );
+          return _MsBoard(
+            label: translate('One-time Password'),
+            controller: model.serverPasswd,
+            canCopy: showOneTime,
+            style: const TextStyle(
+                fontFamily: 'GeistMono',
+                fontSize: 20,
+                fontWeight: FontWeight.w500,
+                letterSpacing: 0.5),
+            actions: [
+              if (showOneTime)
+                MsIconButton(
+                  icon: MsIcons.refresh,
+                  tooltip: translate('Refresh Password'),
+                  onPressed: () => bind.mainUpdateTemporaryPassword(),
+                ),
+              if (showOneTime)
+                MsIconButton(
+                  icon: MsIcons.copy,
+                  tooltip: translate('Copy to clipboard'),
+                  onPressed: () => _copy(model.serverPasswd.text),
+                ),
+              if (!isIncomingOnly && !bind.isDisableSettings())
+                MsIconButton(
+                  icon: MsIcons.pencil,
+                  tooltip: translate('Change Password'),
+                  onPressed: () =>
+                      DesktopSettingPage.switch2page(SettingsTabKey.safety),
+                ),
+            ],
+          ).marginOnly(bottom: isIncomingOnly ? 20 : 8);
         },
       ),
     );
   }
 }
 
-/// Replaces the gradient help card (install, update, errors) in Memosoft builds.
+/// Replaces the gradient help card (install, update, errors) in Memosoft builds (`Alerta`).
 class MsIncomingCard extends StatelessWidget {
   final String title;
   final String content;
@@ -279,56 +226,72 @@ class MsIncomingCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final rule = BorderSide(color: _rule(context), width: 1);
+    final colors = MsColors.of(context);
+    // In the incoming-only build the card sits on the center, not on the frame
+    final onCenter = bind.isIncomingOnly();
     return Container(
-      margin: EdgeInsets.fromLTRB(20, marginTop, 25, 8),
-      padding: const EdgeInsets.fromLTRB(16, 12, 8, 16),
+      margin: onCenter
+          ? const EdgeInsets.fromLTRB(12, 0, 12, 12)
+          : EdgeInsets.fromLTRB(12, marginTop, 12, 8),
+      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        border: Border(
-          top: const BorderSide(color: MyTheme.accent, width: 2),
-          left: rule,
-          right: rule,
-          bottom: rule,
-        ),
+        color: onCenter ? colors.band : colors.center,
+        borderRadius: MsRadius.piece,
+        border: Border.all(color: colors.line),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (title.isNotEmpty || onClose != null)
-            Row(
-              children: [
-                Expanded(
-                  child: Text(translate(title).toUpperCase(),
-                      style: _labelStyle(context)),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(MsIcons.info, size: 16, color: colors.info)
+                  .marginOnly(top: 1),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (title.isNotEmpty)
+                      Text(
+                        translate(title),
+                        style: TextStyle(
+                            fontSize: 13,
+                            height: 18 / 13,
+                            fontWeight: FontWeight.w600,
+                            color: colors.ink),
+                      ),
+                    if (content.isNotEmpty)
+                      Text(
+                        translate(content),
+                        style: TextStyle(
+                            fontSize: 13, height: 18 / 13, color: colors.ink),
+                      ),
+                  ],
                 ),
-                if (onClose != null)
-                  _MsIconButton(
-                    icon: Icons.close,
-                    tooltip: translate('Close'),
-                    onPressed: onClose!,
-                  ),
-              ],
-            ),
-          if (content.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.only(top: 4, right: 8),
-              child: Text(
-                translate(content),
-                style: TextStyle(
-                    fontSize: 13,
-                    height: 1.5,
-                    color: Theme.of(context).textTheme.bodyMedium?.color),
               ),
-            ),
+              if (onClose != null)
+                MsIconButton(
+                  icon: MsIcons.x,
+                  tooltip: translate('Close'),
+                  onPressed: onClose!,
+                ),
+            ],
+          ),
           if (btnText.isNotEmpty)
             Padding(
-              padding: const EdgeInsets.only(top: 12, right: 8),
-              child: SizedBox(
-                height: 36,
-                child: ElevatedButton(
-                  onPressed: onPressed,
-                  child: Text(translate(btnText)),
+              padding: const EdgeInsets.only(top: 12),
+              child: OutlinedButton(
+                style: OutlinedButton.styleFrom(
+                  backgroundColor: colors.center,
+                  minimumSize: const Size(0, 32),
+                  textStyle: const TextStyle(
+                      fontFamily: MyTheme.fontFamily,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500),
                 ),
+                onPressed: onPressed,
+                child: Text(translate(btnText)),
               ),
             ),
         ],

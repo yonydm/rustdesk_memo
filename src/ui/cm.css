@@ -27,6 +27,7 @@ div.chaticon {
     top: 0;
     size: 32px;
     background-color: color(gray-bg);
+    border-radius: 8px;
 }
 
 div.chaticon:hover svg {
@@ -55,16 +56,17 @@ div.icon {
     line-height: 96px;
     color: white;
     font-weight: bold;
+    border-radius: 12px;
 }
 
 img.icon {
     size: 96px;
-    border-radius: 0;
+    border-radius: 12px;
 }
 
 div.id {
     @ELLIPSIS;
-    color: color(green-blue);
+    color: color(light-text);
 }
 
 div.permissions {
@@ -75,6 +77,7 @@ div.permissions {
 div.permissions > div {
     size: 42px;
     background: color(accent);
+    border-radius: 12px;
 }
 
 div.permissions icon {
@@ -86,7 +89,7 @@ div.permissions icon {
 }
 
 div.permissions > div.disabled {
-    background: #ddd;
+    background: #8C8C8C;
 }
 
 div.permissions > div:active {
@@ -147,11 +150,11 @@ button.control {
 }
 
 button.elevate {
-    background:green;
+    background: color(dark-green);
 }
 
 button.elevate:active {
-    background: rgb(2, 104, 2);
+    background: #03624A;
     border-color: color(hover-border);
 }
 
@@ -243,13 +246,14 @@ div.active-tab {
     border: color(border) 1px solid;
     border-bottom: none;
     font-weight: bold;
+    border-radius: 8px 8px 0 0;
 }
 
 span.unreaded {
     position: absolute;
     font-size: 11px;
     size: 15px;
-    border-radius: 0;
+    border-radius: 8px;
     line-height: 15px;
     background: color(blood-red);
     display: inline-block;

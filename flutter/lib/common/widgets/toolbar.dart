@@ -7,6 +7,7 @@ import 'package:flutter_hbb/common.dart';
 import 'package:flutter_hbb/common/shared_state.dart';
 import 'package:flutter_hbb/common/widgets/dialog.dart';
 import 'package:flutter_hbb/common/widgets/login.dart';
+import 'package:flutter_hbb/common/widgets/memosoft_design.dart';
 import 'package:flutter_hbb/consts.dart';
 import 'package:flutter_hbb/desktop/widgets/remote_toolbar.dart';
 import 'package:flutter_hbb/models/model.dart';
@@ -61,7 +62,7 @@ Widget waylandKeyboardScopeChip(BuildContext context, String text) {
   return Container(
     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
     decoration: BoxDecoration(
-      borderRadius: BorderRadius.zero,
+      borderRadius: MsRadius.inner,
       border: Border.all(color: colorScheme.primary.withOpacity(0.35)),
     ),
     child: Text(
@@ -491,7 +492,8 @@ List<TTextMenu> toolbarControls(BuildContext context, String id, FFI ffi) {
               }
               handleOsPasswordEditIcon(sessionId, ffi.dialogManager);
             },
-            icon: Icon(Icons.edit, color: isMobile ? MyTheme.accent : null),
+            icon: Icon(MsIcons.pencil,
+              size: isMobile ? null : 16, color: isMobile ? MyTheme.accent : null),
           ),
         ),
         onPressed: () => handleOsPasswordAction(sessionId, ffi.dialogManager),
@@ -726,8 +728,8 @@ List<TTextMenu> toolbarControls(BuildContext context, String id, FFI ffi) {
               padding: EdgeInsets.only(left: 12),
               child: Icon(
                   ffi.recordingModel.start
-                      ? Icons.pause_circle_filled
-                      : Icons.videocam_outlined,
+                      ? MsIcons.circlePause
+                      : MsIcons.video,
                   color: MyTheme.accent),
             )
           ],
@@ -1529,7 +1531,7 @@ List<Widget> getVirtualDisplayMenuChildren(
                             sessionId: ffi.sessionId, index: 0, on: false);
                         clickCallBack?.call();
                       },
-                child: Icon(Icons.remove),
+                child: Icon(MsIcons.minus),
               ),
               Text(count.toString()),
               TextButton(
@@ -1540,7 +1542,7 @@ List<Widget> getVirtualDisplayMenuChildren(
                             sessionId: ffi.sessionId, index: 0, on: true);
                         clickCallBack?.call();
                       },
-                child: Icon(Icons.add),
+                child: Icon(MsIcons.plus),
               ),
             ],
           )),

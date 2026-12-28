@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_hbb/common.dart';
 import 'package:flutter_hbb/common/widgets/dialog.dart';
+import 'package:flutter_hbb/common/widgets/memosoft_design.dart';
 import 'package:flutter_hbb/utils/download_paths.dart';
 import 'package:flutter_hbb/utils/event_loop.dart';
 import 'package:get/get.dart';
@@ -225,7 +226,7 @@ class FileModel {
       return CustomAlertDialog(
         title: Row(
           children: [
-            const Icon(Icons.warning_rounded, color: Colors.red),
+            Icon(MsIcons.triangleAlert, color: MsColors.of(context).danger),
             Text(title).paddingOnly(
               left: 10,
             ),
@@ -271,19 +272,19 @@ class FileModel {
         actions: [
           dialogButton(
             "Cancel",
-            icon: Icon(Icons.close_rounded),
+            icon: Icon(MsIcons.x),
             onPressed: cancel,
             isOutline: true,
           ),
           dialogButton(
             "Skip",
-            icon: Icon(Icons.navigate_next_rounded),
+            icon: Icon(MsIcons.chevronsRight),
             onPressed: () => close(null),
             isOutline: true,
           ),
           dialogButton(
             "OK",
-            icon: Icon(Icons.done_rounded),
+            icon: Icon(MsIcons.check),
             onPressed: submit,
           ),
         ],
@@ -440,7 +441,7 @@ class FileController {
     if (savedDir.isNotEmpty && !_isPathAllowed(savedDir)) {
       savedDir = options.value.home;
       await bind.sessionPeerOption(
-        sessionId: sessionId, name: "local_dir", value: savedDir);
+          sessionId: sessionId, name: "local_dir", value: savedDir);
     }
     Future<bool> tryOpenReadyDirs() async {
       final dirs = <String>{
@@ -889,7 +890,7 @@ class FileController {
         title: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Icons.warning_rounded, color: Colors.red),
+            Icon(MsIcons.triangleAlert, color: MsColors.of(context).danger),
             Expanded(
               child: Text(title).paddingOnly(
                 left: 10,
@@ -930,13 +931,13 @@ class FileController {
         actions: [
           dialogButton(
             "Cancel",
-            icon: Icon(Icons.close_rounded),
+            icon: Icon(MsIcons.x),
             onPressed: cancel,
             isOutline: true,
           ),
           dialogButton(
             "OK",
-            icon: Icon(Icons.done_rounded),
+            icon: Icon(MsIcons.check),
             onPressed: submit,
           ),
         ],
@@ -1028,13 +1029,13 @@ class FileController {
         actions: [
           dialogButton(
             "Cancel",
-            icon: Icon(Icons.close_rounded),
+            icon: Icon(MsIcons.x),
             onPressed: close,
             isOutline: true,
           ),
           dialogButton(
             "OK",
-            icon: Icon(Icons.done_rounded),
+            icon: Icon(MsIcons.check),
             onPressed: submit,
           ),
         ],

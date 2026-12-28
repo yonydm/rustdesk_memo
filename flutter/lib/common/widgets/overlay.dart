@@ -2,6 +2,7 @@ import 'package:auto_size_text/auto_size_text.dart';
 import 'package:debounce_throttle/debounce_throttle.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hbb/common.dart';
+import 'package:flutter_hbb/common/widgets/memosoft_design.dart';
 import 'package:flutter_hbb/models/platform_model.dart';
 import 'package:get/get.dart';
 import 'package:provider/provider.dart';
@@ -98,7 +99,7 @@ class DraggableChatWindow extends StatelessWidget {
                     chatModel.hideChatWindowOverlay();
                   },
                   icon: const Icon(
-                    Icons.keyboard_arrow_down,
+                    MsIcons.chevronDown,
                     color: Colors.white,
                   )),
               IconButton(
@@ -107,7 +108,7 @@ class DraggableChatWindow extends StatelessWidget {
                     chatModel.hideChatIconOverlay();
                   },
                   icon: const Icon(
-                    Icons.close,
+                    MsIcons.x,
                     color: Colors.white,
                   ))
             ],
@@ -132,7 +133,7 @@ class DraggableChatWindow extends StatelessWidget {
               child: Obx(() => Opacity(
                   opacity: chatModel.isWindowFocus.value ? 1.0 : 0.4,
                   child: Row(children: [
-                    Icon(Icons.chat_bubble_outline,
+                    Icon(MsIcons.messageCircle,
                         size: 20, color: Theme.of(context).colorScheme.primary),
                     SizedBox(width: 6),
                     Text(translate("Chat"))
@@ -205,8 +206,7 @@ class DraggableMobileActions extends StatelessWidget {
                   child: Container(
                     decoration: BoxDecoration(
                         color: MyTheme.accent.withOpacity(0.4),
-                        borderRadius:
-                            BorderRadius.all(Radius.zero)),
+                        borderRadius: MsRadius.piece),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceAround,
                       children: [
@@ -214,19 +214,19 @@ class DraggableMobileActions extends StatelessWidget {
                             color: Colors.white,
                             onPressed: onBackPressed,
                             splashRadius: kDesktopIconButtonSplashRadius,
-                            icon: const Icon(Icons.arrow_back),
+                            icon: const Icon(MsIcons.arrowLeft),
                             iconSize: 24 * scale),
                         IconButton(
                             color: Colors.white,
                             onPressed: onHomePressed,
                             splashRadius: kDesktopIconButtonSplashRadius,
-                            icon: const Icon(Icons.home),
+                            icon: const Icon(MsIcons.house),
                             iconSize: 24 * scale),
                         IconButton(
                             color: Colors.white,
                             onPressed: onRecentPressed,
                             splashRadius: kDesktopIconButtonSplashRadius,
-                            icon: const Icon(Icons.more_horiz),
+                            icon: const Icon(MsIcons.ellipsis),
                             iconSize: 24 * scale),
                         const VerticalDivider(
                           width: 0,
@@ -238,7 +238,7 @@ class DraggableMobileActions extends StatelessWidget {
                             color: Colors.white,
                             onPressed: onHidePressed,
                             splashRadius: kDesktopIconButtonSplashRadius,
-                            icon: const Icon(Icons.keyboard_arrow_down),
+                            icon: const Icon(MsIcons.chevronDown),
                             iconSize: 24 * scale),
                       ],
                     ),
@@ -607,8 +607,7 @@ class QualityMonitor extends StatelessWidget {
                           "Codec", qualityMonitorModel.data.codecFormat ?? '-'),
                       _row("Chroma", qualityMonitorModel.data.chroma ?? '-'),
                       if (qualityMonitorModel.webrtcTransport != null)
-                        _row("Transport",
-                            qualityMonitorModel.webrtcTransport!),
+                        _row("Transport", qualityMonitorModel.webrtcTransport!),
                     ],
                   ),
                 )

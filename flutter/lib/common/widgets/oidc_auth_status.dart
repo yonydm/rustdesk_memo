@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_hbb/common/widgets/memosoft_design.dart';
 
 const _statusFontSize = 12.0;
 const _statusSpacing = 4.0;
@@ -147,7 +148,7 @@ class _OidcAuthFallbackState extends State<_OidcAuthFallback> {
       padding: const EdgeInsets.symmetric(horizontal: _messageActionSpacing),
       decoration: BoxDecoration(
         border: Border.all(color: Theme.of(context).dividerColor),
-        borderRadius: BorderRadius.zero,
+        borderRadius: MsRadius.piece,
       ),
       child: _expanded
           ? SelectableText(widget.authUrl, style: urlStyle)

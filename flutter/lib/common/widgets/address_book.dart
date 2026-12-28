@@ -21,6 +21,7 @@ import 'package:flex_color_picker/flex_color_picker.dart';
 import '../../common.dart';
 import 'dialog.dart';
 import 'login.dart';
+import 'memosoft_design.dart';
 
 final hideAbTagsPanel = false.obs;
 
@@ -79,9 +80,8 @@ class _AddressBookState extends State<AddressBook> {
             offstage: hideAbTagsPanel.value,
             child: Container(
               decoration: BoxDecoration(
-                  borderRadius: BorderRadius.zero,
-                  border: Border.all(
-                      color: Theme.of(context).colorScheme.background)),
+                  borderRadius: MsRadius.piece,
+                  border: Border.all(color: MsColors.of(context).line)),
               child: Container(
                 width: 200,
                 height: double.infinity,
@@ -117,9 +117,8 @@ class _AddressBookState extends State<AddressBook> {
             offstage: hideAbTagsPanel.value,
             child: Container(
               decoration: BoxDecoration(
-                  borderRadius: BorderRadius.zero,
-                  border: Border.all(
-                      color: Theme.of(context).colorScheme.background)),
+                  borderRadius: MsRadius.piece,
+                  border: Border.all(color: MsColors.of(context).line)),
               child: Container(
                 padding:
                     const EdgeInsets.fromLTRB(padding, 0, padding, padding),
@@ -155,25 +154,24 @@ class _AddressBookState extends State<AddressBook> {
         return Row(
           mainAxisAlignment: MainAxisAlignment.end,
           children: [
-            icon(Icons.cloud_off, "Personal"),
+            icon(MsIcons.lockKeyhole, "Personal"),
           ],
         );
       } else {
         List<Widget> children = [];
         final rule = gFFI.abModel.current.sharedProfile()?.rule;
         if (rule == ShareRule.read.value) {
-          children.add(
-              icon(Icons.visibility, ShareRule.desc(ShareRule.read.value)));
+          children.add(icon(MsIcons.eye, ShareRule.desc(ShareRule.read.value)));
         } else if (rule == ShareRule.readWrite.value) {
-          children
-              .add(icon(Icons.edit, ShareRule.desc(ShareRule.readWrite.value)));
+          children.add(
+              icon(MsIcons.pencil, ShareRule.desc(ShareRule.readWrite.value)));
         } else if (rule == ShareRule.fullControl.value) {
           children.add(icon(
-              Icons.security, ShareRule.desc(ShareRule.fullControl.value)));
+              MsIcons.shield, ShareRule.desc(ShareRule.fullControl.value)));
         }
         final owner = gFFI.abModel.current.sharedProfile()?.owner;
         if (owner != null) {
-          children.add(icon(Icons.person, "${translate("Owner")}: $owner"));
+          children.add(icon(MsIcons.user, "${translate("Owner")}: $owner"));
         }
         return Row(
           mainAxisAlignment: MainAxisAlignment.end,
@@ -248,7 +246,7 @@ class _AddressBookState extends State<AddressBook> {
               Expanded(
                   child:
                       buildItem(gFFI.abModel.currentName.value, button: true)),
-              Icon(Icons.arrow_drop_down),
+              Icon(MsIcons.chevronDown, size: 16).marginOnly(right: 12),
             ]),
           )),
       underline: Container(
@@ -282,9 +280,6 @@ class _AddressBookState extends State<AddressBook> {
               ),
               hintText: translate('Search'),
               hintStyle: const TextStyle(fontSize: 12),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.zero,
-              ),
             ),
           ).workaroundFreezeLinuxMint(),
         ),
@@ -544,7 +539,8 @@ class _AddressBookState extends State<AddressBook> {
                       children: [
                         Text(
                           '*',
-                          style: TextStyle(color: Colors.red, fontSize: 14),
+                          style: TextStyle(
+                              color: MsColors.of(context).danger, fontSize: 14),
                         ),
                         Text(
                           'ID',
@@ -593,8 +589,8 @@ class _AddressBookState extends State<AddressBook> {
                             suffixIcon: IconButton(
                               icon: Icon(
                                   passwordVisible
-                                      ? Icons.visibility
-                                      : Icons.visibility_off,
+                                      ? MsIcons.eye
+                                      : MsIcons.eyeOff,
                                   color: MyTheme.lightTheme.primaryColor),
                               onPressed: () {
                                 setState(() {
@@ -657,7 +653,8 @@ class _AddressBookState extends State<AddressBook> {
             ),
             if (!gFFI.abModel.current.isPersonal())
               Row(children: [
-                Icon(Icons.info, color: Colors.amber).marginOnly(right: 4),
+                Icon(MsIcons.info, color: MsColors.of(context).warning)
+                    .marginOnly(right: 4),
                 Text(
                   translate('share_warning_tip'),
                   style: TextStyle(fontSize: 12),
@@ -787,9 +784,10 @@ class AddressBookTag extends StatelessWidget {
                 color: tags.contains(name)
                     ? gFFI.abModel.getCurrentAbTagColor(name)
                     : Theme.of(context).colorScheme.background,
-                borderRadius: BorderRadius.zero),
+                borderRadius: MsRadius.piece),
             margin: const EdgeInsets.symmetric(horizontal: 4.0, vertical: 4.0),
-            padding: const EdgeInsets.symmetric(vertical: 2.0, horizontal: 6.0),
+            padding:
+                const EdgeInsets.symmetric(vertical: 4.0, horizontal: 10.0),
             child: IntrinsicWidth(
               child: Row(
                 children: [

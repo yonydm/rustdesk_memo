@@ -6,6 +6,7 @@ import 'package:flutter/rendering.dart' show RenderListBody;
 import 'package:get/get.dart';
 
 import '../../common.dart';
+import '../../common/widgets/memosoft_design.dart';
 import './material_mod_popup_menu.dart' as mod_menu;
 
 // https://stackoverflow.com/questions/68318314/flutter-popup-menu-inside-popup-menu
@@ -273,7 +274,7 @@ class MenuEntryRadios<T> extends MenuEntryBase<T> {
                             focusColor: Colors.transparent,
                             onPressed: () {},
                             icon: Icon(
-                              Icons.check,
+                              MsIcons.check,
                               color: (opt.enabled ?? true.obs).isTrue
                                   ? conf.commonColor
                                   : Colors.grey,
@@ -389,7 +390,7 @@ class MenuEntrySubRadios<T> extends MenuEntryBase<T> {
                                 focusColor: Colors.transparent,
                                 onPressed: () {},
                                 icon: Icon(
-                                  Icons.check,
+                                  MsIcons.check,
                                   color: conf.commonColor,
                                 ))
                             : const SizedBox.shrink())),
@@ -433,7 +434,7 @@ class MenuEntrySubRadios<T> extends MenuEntryBase<T> {
               child: Align(
             alignment: Alignment.centerRight,
             child: Icon(
-              Icons.keyboard_arrow_right,
+              MsIcons.chevronRight,
               color: conf.commonColor,
             ),
           ))
@@ -722,7 +723,7 @@ class MenuEntrySubMenu<T> extends MenuEntryBase<T> {
             child: Transform.scale(
               scale: arrowScale,
               child: Obx(() => Icon(
-                    Icons.keyboard_arrow_right,
+                    MsIcons.chevronRight,
                     color: super.enabled!.value
                         ? Theme.of(context).unselectedWidgetColor
                         : disabledStyle().color,
@@ -900,7 +901,8 @@ class _PopupSubMenuItemState<T> extends State<_PopupSubMenuItem<T>> {
           child: TextButton(
             onPressed: widget.enabled.value ? _openSubmenu : null,
             style: ButtonStyle(
-              shape: const MaterialStatePropertyAll(RoundedRectangleBorder()),
+              shape: const MaterialStatePropertyAll(
+                  RoundedRectangleBorder(borderRadius: MsRadius.piece)),
               backgroundColor: MaterialStateProperty.resolveWith((states) =>
                   !states.contains(MaterialState.disabled) &&
                           (_submenuOpen ||
@@ -1030,7 +1032,8 @@ class MenuEntryButton<T> extends MenuEntryBase<T> {
 }
 
 class _MenuEntryButtonItem<T> extends mod_menu.PopupMenuItem<T> {
-  const _MenuEntryButtonItem({super.padding, super.height, required super.child});
+  const _MenuEntryButtonItem(
+      {super.padding, super.height, required super.child});
 
   @override
   _MenuEntryButtonItemState<T> createState() => _MenuEntryButtonItemState<T>();
@@ -1057,6 +1060,6 @@ class _MenuEntryButtonItemState<T>
 class CustomPopupMenuTheme {
   static const Color commonColor = MyTheme.accent;
   // kMinInteractiveDimension
-  static const double height = 20.0;
-  static const double dividerHeight = 3.0;
+  static const double height = 24.0;
+  static const double dividerHeight = 9.0;
 }

@@ -2,15 +2,15 @@ html {
     /* Memosoft design system: one orange accent, neutral greys */
     var(accent): #F97316;
     var(button): #F97316;
-    var(gray-bg): #F2F2F2;
+    var(gray-bg): #F3F3F3;
     var(bg): white;
-    var(border): #DEDEDE;
-    var(hover-border): #999;
-    var(text): #171717;
-    var(placeholder): #aaa;
-    var(lighter-text): #808080;
+    var(border): #E4E4E4;
+    var(hover-border): #8C8C8C;
+    var(text): #161616;
+    var(placeholder): #8C8C8C;
+    var(lighter-text): #636363;
     var(light-text): #636363;
-    var(menu-hover): #F2F2F2;
+    var(menu-hover): #F0F0F0;
     var(dark-red): #A72145;
     var(dark-yellow): #FBC732;
     var(dark-blue): #2E2459;
@@ -18,21 +18,21 @@ html {
     var(gray-blue): #2B3439;
     var(blue-green): #4299bf;
     var(light-green): #D4EAB7;
-    var(dark-green): #5CB85C;
-    var(blood-red): #F82600;
+    var(dark-green): #047857;
+    var(blood-red): #A63D37;
     var(gray-bg-osx): rgba(238, 238, 238, 0.75);
 }
 
 html.darktheme {
-    var(bg): #252525;
-    var(gray-bg): #141414;
-    var(menu-hover): #2D3033;
-    var(border): #555;
+    var(bg): #0D0E0F;
+    var(gray-bg): #17181A;
+    var(menu-hover): #1B1C1D;
+    var(border): #26282B;
 
-    var(text): white;
-    var(light-text): #999;
-    var(lighter-text): #777;
-    var(placeholder): #555;
+    var(text): #F2F2F2;
+    var(light-text): #A0A3A8;
+    var(lighter-text): #A0A3A8;
+    var(placeholder): #6B6E73;
     var(gray-bg-osx): rgba(37, 37, 37, 0.75);
 }
 
@@ -43,7 +43,7 @@ body {
 
 button.button {
     height: 2em;
-    border-radius: 0;
+    border-radius: 12px;
     background: color(button);
     color: color(bg);
     border-color: color(button);
@@ -90,8 +90,8 @@ button.link {
 input[type=text], input[type=password], input[type=number] {
     width: *;
     font-size: 1.5em;
-    border-color: color(border);
-    border-radius: 0;
+    border-color: color(hover-border);
+    border-radius: 12px;
     color: color(text);
     padding-left: 0.5em;
     background: color(bg);
@@ -178,7 +178,7 @@ header div.window-icon {
 
 @media platform != "OSX" {
 header {
-  background: white;
+  background: color(gray-bg);
   height: 30px;
 }
 
@@ -217,7 +217,7 @@ header caption {
     background-repeat: no-repeat;
   }
   button.window:hover {
-    background: color(gray-bg);
+    background: color(border);
   }
   button.window#minimize {
     right: 84px;
@@ -237,7 +237,7 @@ header caption {
     border: black solid 1px;
   }
   button.window#close:hover {
-    background: #F82600;
+    background: color(blood-red);
   }
   button.window#close:hover div {
     background-image: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMBAMAAACkW0HUAAAAD1BMVEUAAAD///////////////+PQt5oAAAABXRSTlMAO+hBqp3RzLsAAAAuSURBVAjXY3BkAAIRBiEDBgZGZRACMkEYxAJyQRwgV5EBSsEEoUqgGqDaoYYBALKmBEEnAGy8AAAAAElFTkSuQmCC');
@@ -389,7 +389,7 @@ menu li.line-through, menu li.line-through :hover {
 #tags span {
     background: color(gray-bg);
     display: inline-block;
-    border-radius: 0;
+    border-radius: 8px;
     padding: 3px 0.5em;
     word-wrap: normal;
 }
@@ -474,7 +474,7 @@ div#msgbox div.set-password input {
 }
 
 div#msgbox #error {
-  color: red;
+  color: color(blood-red);
 }
 
 div.user-session .title {
@@ -485,7 +485,7 @@ div.user-session .title {
 div.user-session select {
   width: 98%;
   height: 2em;
-  border-radius: 0;
+  border-radius: 12px;
   border: color(border) solid 1px;
   background: color(bg);
   color: color(text);

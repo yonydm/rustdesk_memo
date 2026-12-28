@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hbb/common/hbbs/hbbs.dart';
+import 'package:flutter_hbb/common/widgets/memosoft_design.dart';
 import 'package:flutter_hbb/models/platform_model.dart';
 import 'package:flutter_hbb/models/user_model.dart';
 import 'package:get/get.dart';
@@ -546,12 +547,12 @@ class _WidgetOPState extends State<WidgetOP> {
                             horizontal: 8.0, vertical: 6.0),
                         decoration: BoxDecoration(
                           color: bgColor,
-                          borderRadius: BorderRadius.zero,
+                          borderRadius: MsRadius.piece,
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(Icons.error_outline,
+                            Icon(MsIcons.circleAlert,
                                 color: errorColor, size: 16),
                             const SizedBox(width: 6),
                             Flexible(
@@ -672,18 +673,11 @@ class LoginWidgetUserPass extends StatelessWidget {
             ),
             // NOT use Offstage to wrap LinearProgressIndicator
             if (isInProgress) const LinearProgressIndicator(),
-            const SizedBox(height: 12.0),
-            FittedBox(
-                child:
-                    Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-              Container(
-                height: 38,
-                width: 200,
+            const SizedBox(height: 16.0),
+            Row(children: [
+              Expanded(
                 child: Obx(() => ElevatedButton(
-                      child: Text(
-                        translate('Login'),
-                        style: TextStyle(fontSize: 16),
-                      ),
+                      child: Text(translate('Login')),
                       onPressed: curOP.value.isEmpty && !isInProgress
                           ? () {
                               onLogin();
@@ -691,7 +685,7 @@ class LoginWidgetUserPass extends StatelessWidget {
                           : null,
                     )),
               ),
-            ])),
+            ]),
           ],
         ));
   }
@@ -887,7 +881,8 @@ Future<bool?> _openLoginDialog() async {
                 if (!inProgress)
                   SelectableText(
                     error.toString(),
-                    style: const TextStyle(fontSize: 11, color: Colors.red),
+                    style: TextStyle(
+                        fontSize: 11, color: MsColors.of(context).danger),
                     textAlign: TextAlign.center,
                   ),
               ],
@@ -959,7 +954,7 @@ Future<bool?> _openLoginDialog() async {
           onExit: (_) => setState(() => isCloseHovered = false),
           child: InkWell(
             child: Icon(
-              Icons.close,
+              MsIcons.x,
               size: 25,
               // No need to handle the branch of null.
               // Because we can ensure the color is not null when debug.
@@ -972,8 +967,8 @@ Future<bool?> _openLoginDialog() async {
                       ?.withOpacity(0.55),
             ),
             onTap: onDialogCancel,
-            hoverColor: Colors.red,
-            borderRadius: BorderRadius.zero,
+            hoverColor: MsColors.of(context).dangerFill,
+            borderRadius: MsRadius.inner,
           ),
         ).marginOnly(top: 10, right: 15),
       ],
@@ -1086,7 +1081,7 @@ Future<bool?> verificationCodeDialog(
                 offstage: !isEmailVerification || user?.email == null,
                 child: TextField(
                   decoration: InputDecoration(
-                      labelText: "Email", prefixIcon: Icon(Icons.email)),
+                      labelText: "Email", prefixIcon: Icon(MsIcons.mail)),
                   readOnly: true,
                   controller: TextEditingController(text: user?.email),
                 ).workaroundFreezeLinuxMint()),

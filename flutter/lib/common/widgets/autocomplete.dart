@@ -6,6 +6,7 @@ import 'package:flutter_hbb/common/formatter/id_formatter.dart';
 import '../../../models/platform_model.dart';
 import 'package:flutter_hbb/models/peer_model.dart';
 import 'package:flutter_hbb/common.dart';
+import 'package:flutter_hbb/common/widgets/memosoft_design.dart';
 import 'package:flutter_hbb/common/widgets/peer_card.dart';
 
 @visibleForTesting
@@ -298,48 +299,34 @@ class AutocompletePeerTileState extends State<AutocompletePeerTile> {
 
   @override
   Widget build(BuildContext context) {
-    final double tileRadius = 5;
     final name =
         '${widget.peer.username}${widget.peer.username.isNotEmpty && widget.peer.hostname.isNotEmpty ? '@' : ''}${widget.peer.hostname}';
     final greyStyle = TextStyle(
         fontSize: 11,
         color: Theme.of(context).textTheme.titleLarge?.color?.withOpacity(0.6));
-    final child = GestureDetector(
+    final child = InkWell(
         onTap: () => widget.onSelect(),
+        borderRadius: MsRadius.piece,
         child: Padding(
-            padding: EdgeInsets.only(left: 5, right: 5),
+            padding: EdgeInsets.only(left: 8, right: 8),
             child: Container(
-                height: 42,
-                margin: EdgeInsets.only(bottom: 5),
+                height: 52,
                 child: Row(
                   mainAxisSize: MainAxisSize.max,
                   children: [
                     Container(
                         decoration: BoxDecoration(
-                          color: str2color(
-                              '${widget.peer.id}${widget.peer.platform}', 0x7f),
-                          borderRadius: BorderRadius.only(
-                            topLeft: Radius.zero,
-                            bottomLeft: Radius.zero,
-                          ),
+                          borderRadius: MsRadius.piece,
+                          border: Border.all(color: MsColors.of(context).line),
                         ),
                         alignment: Alignment.center,
-                        width: 42,
-                        height: null,
-                        child: Padding(
-                            padding: EdgeInsets.all(6),
-                            child: getPlatformImage(widget.peer.platform,
-                                size: 30))),
+                        width: 36,
+                        height: 36,
+                        child: getPlatformImage(widget.peer.platform,
+                            size: 16, color: MsColors.of(context).brand)),
                     Expanded(
                       child: Container(
                           padding: EdgeInsets.only(left: 10),
-                          decoration: BoxDecoration(
-                            color: Theme.of(context).colorScheme.background,
-                            borderRadius: BorderRadius.only(
-                              topRight: Radius.zero,
-                              bottomRight: Radius.zero,
-                            ),
-                          ),
                           child: Row(
                             children: [
                               Expanded(

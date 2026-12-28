@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_hbb/common.dart';
 import 'package:flutter_hbb/common/widgets/animated_rotation_widget.dart';
 import 'package:flutter_hbb/common/widgets/custom_password.dart';
+import 'package:flutter_hbb/common/widgets/memosoft_design.dart';
 import 'package:flutter_hbb/consts.dart';
 import 'package:flutter_hbb/desktop/pages/connection_page.dart';
 import 'package:flutter_hbb/desktop/pages/desktop_setting_page.dart';
@@ -25,6 +26,7 @@ import 'package:window_manager/window_manager.dart';
 import 'package:window_size/window_size.dart' as window_size;
 import '../widgets/button.dart';
 import '../widgets/memosoft_account_tile.dart';
+import '../widgets/memosoft_frame.dart';
 import '../widgets/memosoft_incoming_home.dart';
 import '../widgets/memosoft_login_pane.dart';
 
@@ -63,14 +65,13 @@ class _DesktopHomePageState extends State<DesktopHomePage>
     super.build(context);
     final isIncomingOnly = bind.isIncomingOnly();
     return _buildBlock(
-        child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        buildLeftPane(context),
-        if (!isIncomingOnly) const VerticalDivider(width: 1),
-        if (!isIncomingOnly) Expanded(child: buildRightPane(context)),
-      ],
-    ));
+        child: isIncomingOnly
+            ? Align(alignment: Alignment.topLeft, child: buildLeftPane(context))
+            : MsFrame(
+                side: buildLeftPane(context),
+                center: buildRightPane(context),
+                footer: bind.isOutgoingOnly() ? null : OnlineStatusWidget(),
+              ));
   }
 
   Widget _buildBlock({required Widget child}) {
@@ -83,22 +84,14 @@ class _DesktopHomePageState extends State<DesktopHomePage>
     final isOutgoingOnly = bind.isOutgoingOnly();
     final children = <Widget>[
       if (!isOutgoingOnly) buildPresetPasswordWarning(),
-      if (bind.isCustomClient())
-        Align(
-          alignment: Alignment.center,
-          child: loadPowered(context),
-        ),
-      Align(
-        alignment: Alignment.center,
-        child: loadLogo(),
-      ),
-      isIncomingOnly ? const MsIncomingTip() : buildTip(context),
-      if (!isOutgoingOnly)
-        isIncomingOnly ? const MsIncomingIdBoard() : buildIDBoard(context),
-      if (!isOutgoingOnly)
-        isIncomingOnly
-            ? const MsIncomingPasswordBoard()
-            : buildPasswordBoard(context),
+      // Memosoft: the logo is in the title bar
+      isIncomingOnly
+          ? const MsIncomingTip()
+          : isOutgoingOnly
+              ? const MsIncomingTip(title: '', tip: 'outgoing_only_desk_tip')
+              : const MsIncomingTip(title: 'Your Desktop', tip: 'desk_tip'),
+      if (!isOutgoingOnly) const MsIncomingIdBoard(),
+      if (!isOutgoingOnly) const MsIncomingPasswordBoard(),
       FutureBuilder<Widget>(
         future: Future.value(
             Obx(() => buildHelpCards(stateGlobal.updateUrl.value))),
@@ -117,10 +110,17 @@ class _DesktopHomePageState extends State<DesktopHomePage>
           }
         },
       ),
+      if (bind.isCustomClient())
+        Align(
+          alignment: Alignment.center,
+          child: loadPowered(context).marginOnly(bottom: 12),
+        ),
     ];
     if (isIncomingOnly) {
+      final center = MsCenter(child: Column(children: children.toList()));
+      children.clear();
       children.addAll([
-        Divider(),
+        center.marginSymmetric(horizontal: kMsGap),
         OnlineStatusWidget(
           onSvcStatusChanged: () {
             if (isInHomePage()) {
@@ -129,7 +129,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
               });
             }
           },
-        ).marginOnly(bottom: 6, right: 6)
+        )
       ]);
     }
     final textColor = Theme.of(context).textTheme.titleLarge?.color;
@@ -143,10 +143,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
     return ChangeNotifierProvider.value(
       value: gFFI.serverModel,
       child: Container(
-        width: isIncomingOnly ? 280.0 : 200.0,
-        color: isIncomingOnly
-            ? Theme.of(context).scaffoldBackgroundColor
-            : Theme.of(context).colorScheme.background,
+        width: isIncomingOnly ? 280.0 : null,
         child: Stack(
           children: [
             if (isIncomingOnly)
@@ -171,7 +168,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                   child: InkWell(
                     child: Obx(
                       () => Icon(
-                        Icons.settings,
+                        MsIcons.settings,
                         color: _editHover.value
                             ? textColor
                             : Colors.grey.withOpacity(0.5),
@@ -197,7 +194,6 @@ class _DesktopHomePageState extends State<DesktopHomePage>
 
   buildRightPane(BuildContext context) {
     return Container(
-      color: Theme.of(context).scaffoldBackgroundColor,
       // Memosoft: sin sesión no se puede conectar a otros equipos; recibir, sí
       child: Obx(() => gFFI.userModel.isLogin
           ? const ConnectionPage()
@@ -287,7 +283,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                 ? Theme.of(context).scaffoldBackgroundColor
                 : Theme.of(context).colorScheme.background,
             child: Icon(
-              Icons.more_vert_outlined,
+              MsIcons.ellipsisVertical,
               size: 20,
               color: hover.value ? textColor : textColor?.withOpacity(0.5),
             ),
@@ -368,7 +364,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                             child: Obx(() => RotatedBox(
                                 quarterTurns: 2,
                                 child: Icon(
-                                  Icons.refresh,
+                                  MsIcons.refresh,
                                   color: refreshHover.value
                                       ? textColor
                                       : Color(0xFFDDDDDD),
@@ -383,7 +379,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                             message: translate('Change Password'),
                             child: Obx(
                               () => Icon(
-                                Icons.edit,
+                                MsIcons.pencil,
                                 color: editHover.value
                                     ? textColor
                                     : Color(0xFFDDDDDD),
@@ -610,7 +606,8 @@ class _DesktopHomePageState extends State<DesktopHomePage>
               exit(0);
             }
           },
-          child: Text(quitButtonText.isEmpty ? translate('Quit') : quitButtonText),
+          child:
+              Text(quitButtonText.isEmpty ? translate('Quit') : quitButtonText),
         ),
       ).marginAll(14);
     }
@@ -737,7 +734,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
             right: 0,
             child: IconButton(
               icon: Icon(
-                Icons.close,
+                MsIcons.x,
                 color: Colors.white,
                 size: 20,
               ),
@@ -821,7 +818,8 @@ class _DesktopHomePageState extends State<DesktopHomePage>
 
     bool isChattyMethod(String methodName) {
       switch (methodName) {
-        case kWindowBumpMouse: return true;
+        case kWindowBumpMouse:
+          return true;
       }
 
       return false;
@@ -830,7 +828,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
     rustDeskWinManager.setMethodHandler((call, fromWindowId) async {
       if (!isChattyMethod(call.method)) {
         debugPrint(
-          "[Main] call ${call.method} with args ${call.arguments} from window $fromWindowId");
+            "[Main] call ${call.method} with args ${call.arguments} from window $fromWindowId");
       }
       if (call.method == kWindowMainWindowOnTop) {
         windowOnTop(null);
@@ -859,9 +857,8 @@ class _DesktopHomePageState extends State<DesktopHomePage>
           loginMethod: call.arguments['loginMethod'] ?? '',
         );
       } else if (call.method == kWindowBumpMouse) {
-        return RdPlatformChannel.instance.bumpMouse(
-          dx: call.arguments['dx'],
-          dy: call.arguments['dy']);
+        return RdPlatformChannel.instance
+            .bumpMouse(dx: call.arguments['dx'], dy: call.arguments['dy']);
       } else if (call.method == kWindowEventMoveTabToNewWindow) {
         final args = call.arguments.split(',');
         int? windowId;
@@ -1014,7 +1011,7 @@ void setPasswordDialog({VoidCallback? notEmptyCallback}) async {
       title: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.key, color: MyTheme.accent),
+          Icon(MsIcons.keyRound, color: MyTheme.accent),
           Text(translate("Set Password")).paddingOnly(left: 10),
         ],
       ),
@@ -1079,7 +1076,8 @@ void setPasswordDialog({VoidCallback? notEmptyCallback}) async {
             if (statusTip.isNotEmpty)
               Row(
                 children: [
-                  Icon(Icons.info, color: Colors.amber, size: 18)
+                  Icon(MsIcons.info,
+                          color: MsColors.of(context).warning, size: 18)
                       .marginOnly(right: 6),
                   Expanded(
                       child: Text(
@@ -1115,13 +1113,13 @@ void setPasswordDialog({VoidCallback? notEmptyCallback}) async {
       actions: (() {
         final cancelButton = dialogButton(
           "Cancel",
-          icon: Icon(Icons.close_rounded),
+          icon: Icon(MsIcons.x),
           onPressed: close,
           isOutline: true,
         );
         final removeButton = dialogButton(
           "Remove",
-          icon: Icon(Icons.delete_outline_rounded),
+          icon: Icon(MsIcons.trash),
           onPressed: () async {
             setState(() {
               errMsg0 = "";
@@ -1138,11 +1136,12 @@ void setPasswordDialog({VoidCallback? notEmptyCallback}) async {
             close();
           },
           buttonStyle: ButtonStyle(
-              backgroundColor: MaterialStatePropertyAll(Colors.red)),
+              backgroundColor:
+                  MaterialStatePropertyAll(MsColors.light.dangerFill)),
         );
         final okButton = dialogButton(
           "OK",
-          icon: Icon(Icons.done_rounded),
+          icon: Icon(MsIcons.check),
           onPressed: canSubmit ? submit : null,
         );
         if (!isDesktop && !isWebDesktop && localPasswordSet) {

@@ -91,15 +91,15 @@ class MsgboxComponent: Reactor.Component {
 
     function getColor() {
         if (this.type == "input-password" || this.type == "input-2fa" || this.type == "custom-os-password") {
-            return "#AD448E";
+            return "#F97316";
         }
         if (this.type == "success") {
-            return "#32bea6";
+            return "#047857";
         }
         if (this.type.indexOf("error") >= 0 || this.type == "re-input-password") {
-            return "#e04f5f";
+            return "#A63D37";
         }
-        return "#2C8CFF";
+        return "#F97316";
     }
 
     function hasSkip() {

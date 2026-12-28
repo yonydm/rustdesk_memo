@@ -4,6 +4,7 @@ import 'dart:math';
 
 import 'package:extended_text/extended_text.dart';
 import 'package:flutter_hbb/common/widgets/dialog.dart';
+import 'package:flutter_hbb/common/widgets/memosoft_design.dart';
 import 'package:flutter_hbb/desktop/widgets/dragable_divider.dart';
 import 'package:percent_indicator/percent_indicator.dart';
 import 'package:desktop_drop/desktop_drop.dart';
@@ -15,7 +16,6 @@ import 'package:flutter_hbb/desktop/widgets/list_search_action_listener.dart';
 import 'package:flutter_hbb/desktop/widgets/menu_button.dart';
 import 'package:flutter_hbb/desktop/widgets/tabbar_widget.dart';
 import 'package:flutter_hbb/models/file_model.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:flutter_hbb/web/dummy.dart'
     if (dart.library.html) 'package:flutter_hbb/web/web_unique.dart';
@@ -204,7 +204,7 @@ class _FileManagerPageState extends State<FileManagerPage>
       decoration: BoxDecoration(
         color: Theme.of(context).cardColor,
         borderRadius: BorderRadius.all(
-          Radius.zero,
+          Radius.circular(12),
         ),
       ),
       child: child,
@@ -219,7 +219,7 @@ class _FileManagerPageState extends State<FileManagerPage>
       switch (job.type) {
         case JobType.deleteDir:
         case JobType.deleteFile:
-          return Icon(Icons.delete_outline, color: color);
+          return Icon(MsIcons.trash, size: 16, color: color);
         default:
           return Transform.rotate(
             angle: isWeb
@@ -229,7 +229,7 @@ class _FileManagerPageState extends State<FileManagerPage>
                 : job.isRemoteToLocal
                     ? pi
                     : 0,
-            child: Icon(Icons.arrow_forward_ios, color: color),
+            child: Icon(MsIcons.arrowRight, size: 16, color: color),
           );
       }
     }
@@ -314,7 +314,7 @@ class _FileManagerPageState extends State<FileManagerPage>
                                       ),
                                     ),
                                   ),
-                                  barRadius: Radius.zero,
+                                  barRadius: Radius.circular(8),
                                   percent: item.percent,
                                   progressColor: MyTheme.accent,
                                   backgroundColor: Theme.of(context).hoverColor,
@@ -334,26 +334,20 @@ class _FileManagerPageState extends State<FileManagerPage>
                                 onPressed: () {
                                   jobController.resumeJob(item.id);
                                 },
-                                child: SvgPicture.asset(
-                                  "assets/refresh.svg",
-                                  colorFilter: svgColor(Colors.white),
-                                ),
-                                color: MyTheme.accent,
-                                hoverColor: MyTheme.accent80,
+                                child: _toolIcon(context, MsIcons.play),
+                                color: Colors.transparent,
+                                hoverColor: Theme.of(context).hoverColor,
                               ),
                             ),
                             MenuButton(
                               tooltip: translate("Delete"),
-                              child: SvgPicture.asset(
-                                "assets/close.svg",
-                                colorFilter: svgColor(Colors.white),
-                              ),
+                              child: _toolIcon(context, MsIcons.x),
                               onPressed: () {
                                 jobController.jobTable.removeAt(index);
                                 jobController.cancelJob(item.id);
                               },
-                              color: MyTheme.accent,
-                              hoverColor: MyTheme.accent80,
+                              color: Colors.transparent,
+                              hoverColor: Theme.of(context).hoverColor,
                             ),
                           ],
                         ).marginAll(12),
@@ -379,16 +373,12 @@ class _FileManagerPageState extends State<FileManagerPage>
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          SvgPicture.asset(
-                            "assets/transfer.svg",
-                            colorFilter: svgColor(
-                                Theme.of(context).tabBarTheme.labelColor),
-                            height: 40,
-                          ).paddingOnly(bottom: 10),
+                          Icon(MsIcons.arrowLeftRight,
+                                  size: 32, color: MsColors.of(context).muted)
+                              .paddingOnly(bottom: 12),
                           Text(
                             translate("No transfers in progress"),
                             textAlign: TextAlign.center,
-                            textScaler: TextScaler.linear(1.20),
                             style: TextStyle(
                                 color:
                                     Theme.of(context).tabBarTheme.labelColor),
@@ -561,11 +551,11 @@ class _FileManagerViewState extends State<FileManagerView> {
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       Container(
-                          width: 50,
-                          height: 50,
+                          width: 40,
+                          height: 40,
                           decoration: BoxDecoration(
-                            borderRadius: BorderRadius.all(Radius.zero),
-                            color: MyTheme.accent,
+                            borderRadius: MsRadius.piece,
+                            color: MsColors.of(context).band,
                           ),
                           padding: EdgeInsets.all(8.0),
                           child: FutureBuilder<String>(
@@ -575,7 +565,8 @@ class _FileManagerViewState extends State<FileManagerView> {
                               builder: (context, snapshot) {
                                 if (snapshot.hasData &&
                                     snapshot.data!.isNotEmpty) {
-                                  return getPlatformImage('${snapshot.data}');
+                                  return getPlatformImage('${snapshot.data}',
+                                      color: MsColors.of(context).brand);
                                 } else {
                                   return CircularProgressIndicator(
                                     color: Theme.of(context)
@@ -584,10 +575,10 @@ class _FileManagerViewState extends State<FileManagerView> {
                                   );
                                 }
                               })),
-                      Text(isLocal
+                      MsSectionTitle(isLocal
                               ? translate("Local Computer")
                               : translate("Remote Computer"))
-                          .marginOnly(left: 8.0)
+                          .marginOnly(left: 12.0)
                     ],
                   ),
                   preferredSize: Size(double.infinity, 70))
@@ -602,15 +593,8 @@ class _FileManagerViewState extends State<FileManagerView> {
                     padding: EdgeInsets.only(
                       right: 3,
                     ),
-                    child: RotatedBox(
-                      quarterTurns: 2,
-                      child: SvgPicture.asset(
-                        "assets/arrow.svg",
-                        colorFilter:
-                            svgColor(Theme.of(context).tabBarTheme.labelColor),
-                      ),
-                    ),
-                    color: Theme.of(context).cardColor,
+                    child: _toolIcon(context, MsIcons.arrowLeft),
+                    color: Colors.transparent,
                     hoverColor: Theme.of(context).hoverColor,
                     onPressed: () {
                       selectedItems.clear();
@@ -619,15 +603,8 @@ class _FileManagerViewState extends State<FileManagerView> {
                   ),
                   MenuButton(
                     tooltip: translate('Parent directory'),
-                    child: RotatedBox(
-                      quarterTurns: 3,
-                      child: SvgPicture.asset(
-                        "assets/arrow.svg",
-                        colorFilter:
-                            svgColor(Theme.of(context).tabBarTheme.labelColor),
-                      ),
-                    ),
-                    color: Theme.of(context).cardColor,
+                    child: _toolIcon(context, MsIcons.arrowUp),
+                    color: Colors.transparent,
                     hoverColor: Theme.of(context).hoverColor,
                     onPressed: () {
                       selectedItems.clear();
@@ -643,11 +620,12 @@ class _FileManagerViewState extends State<FileManagerView> {
                     decoration: BoxDecoration(
                       color: Theme.of(context).cardColor,
                       borderRadius: BorderRadius.all(
-                        Radius.zero,
+                        Radius.circular(12),
                       ),
                     ),
                     child: Padding(
-                      padding: EdgeInsets.symmetric(vertical: 2.5),
+                      padding:
+                          EdgeInsets.symmetric(horizontal: 4, vertical: 2.5),
                       child: GestureDetector(
                         onTap: () {
                           _locationStatus.value =
@@ -689,23 +667,15 @@ class _FileManagerViewState extends State<FileManagerView> {
                         Future.delayed(
                             Duration.zero, () => _locationNode.requestFocus());
                       },
-                      child: SvgPicture.asset(
-                        "assets/search.svg",
-                        colorFilter:
-                            svgColor(Theme.of(context).tabBarTheme.labelColor),
-                      ),
-                      color: Theme.of(context).cardColor,
+                      child: _toolIcon(context, MsIcons.search),
+                      color: Colors.transparent,
                       hoverColor: Theme.of(context).hoverColor,
                     );
                   case LocationStatus.pathLocation:
                     return MenuButton(
                       onPressed: null,
-                      child: SvgPicture.asset(
-                        "assets/close.svg",
-                        colorFilter:
-                            svgColor(Theme.of(context).tabBarTheme.labelColor),
-                      ),
-                      color: Theme.of(context).disabledColor,
+                      child: _toolIcon(context, MsIcons.x),
+                      color: Colors.transparent,
                       hoverColor: Theme.of(context).hoverColor,
                     );
                   case LocationStatus.fileSearchBar:
@@ -715,12 +685,8 @@ class _FileManagerViewState extends State<FileManagerView> {
                         onSearchText("", isLocal);
                         _locationStatus.value = LocationStatus.bread;
                       },
-                      child: SvgPicture.asset(
-                        "assets/close.svg",
-                        colorFilter:
-                            svgColor(Theme.of(context).tabBarTheme.labelColor),
-                      ),
-                      color: Theme.of(context).cardColor,
+                      child: _toolIcon(context, MsIcons.x),
+                      color: Colors.transparent,
                       hoverColor: Theme.of(context).hoverColor,
                     );
                 }
@@ -733,12 +699,8 @@ class _FileManagerViewState extends State<FileManagerView> {
                 onPressed: () {
                   controller.refresh();
                 },
-                child: SvgPicture.asset(
-                  "assets/refresh.svg",
-                  colorFilter:
-                      svgColor(Theme.of(context).tabBarTheme.labelColor),
-                ),
-                color: Theme.of(context).cardColor,
+                child: _toolIcon(context, MsIcons.refresh),
+                color: Colors.transparent,
                 hoverColor: Theme.of(context).hoverColor,
               ),
             ],
@@ -759,12 +721,8 @@ class _FileManagerViewState extends State<FileManagerView> {
                       onPressed: () {
                         controller.goToHomeDirectory();
                       },
-                      child: SvgPicture.asset(
-                        "assets/home.svg",
-                        colorFilter:
-                            svgColor(Theme.of(context).tabBarTheme.labelColor),
-                      ),
-                      color: Theme.of(context).cardColor,
+                      child: _toolIcon(context, MsIcons.house),
+                      color: Colors.transparent,
                       hoverColor: Theme.of(context).hoverColor,
                     ),
                     MenuButton(
@@ -803,8 +761,7 @@ class _FileManagerViewState extends State<FileManagerView> {
                             title: Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                SvgPicture.asset("assets/folder_new.svg",
-                                    colorFilter: svgColor(MyTheme.accent)),
+                                Icon(MsIcons.folderPlus, color: MyTheme.accent),
                                 Text(
                                   translate("Create Folder"),
                                 ).paddingOnly(
@@ -830,13 +787,13 @@ class _FileManagerViewState extends State<FileManagerView> {
                             actions: [
                               dialogButton(
                                 "Cancel",
-                                icon: Icon(Icons.close_rounded),
+                                icon: Icon(MsIcons.x),
                                 onPressed: cancel,
                                 isOutline: true,
                               ),
                               dialogButton(
                                 "Ok",
-                                icon: Icon(Icons.done_rounded),
+                                icon: Icon(MsIcons.check),
                                 onPressed: submit,
                               ),
                             ],
@@ -845,12 +802,8 @@ class _FileManagerViewState extends State<FileManagerView> {
                           );
                         });
                       },
-                      child: SvgPicture.asset(
-                        "assets/folder_new.svg",
-                        colorFilter:
-                            svgColor(Theme.of(context).tabBarTheme.labelColor),
-                      ),
-                      color: Theme.of(context).cardColor,
+                      child: _toolIcon(context, MsIcons.folderPlus),
+                      color: Colors.transparent,
                       hoverColor: Theme.of(context).hoverColor,
                     ),
                     Obx(() => MenuButton(
@@ -862,12 +815,8 @@ class _FileManagerViewState extends State<FileManagerView> {
                                   selectedItems.clear();
                                 }
                               : null,
-                          child: SvgPicture.asset(
-                            "assets/trash.svg",
-                            colorFilter: svgColor(
-                                Theme.of(context).tabBarTheme.labelColor),
-                          ),
-                          color: Theme.of(context).cardColor,
+                          child: _toolIcon(context, MsIcons.trash),
+                          color: Colors.transparent,
                           hoverColor: Theme.of(context).hoverColor,
                         )),
                     menu(isLocal: isLocal),
@@ -922,7 +871,7 @@ class _FileManagerViewState extends State<FileManagerView> {
                             webselectFiles(is_folder: value);
                           }
                         },
-                        child: Icon(Icons.arrow_drop_down),
+                        child: Icon(MsIcons.chevronDown),
                       ),
                       icon: Text(
                         translate(isUploadFolder.isTrue
@@ -935,17 +884,6 @@ class _FileManagerViewState extends State<FileManagerView> {
                       ).marginOnly(left: 8),
                     )).marginOnly(left: 16),
               Obx(() => ElevatedButton.icon(
-                    style: ButtonStyle(
-                      padding: MaterialStateProperty.all<EdgeInsetsGeometry>(
-                          isLocal
-                              ? EdgeInsets.only(left: 10)
-                              : EdgeInsets.only(right: 10)),
-                      backgroundColor: MaterialStateProperty.all(
-                        selectedItems.items.isEmpty
-                            ? MyTheme.accent80
-                            : MyTheme.accent,
-                      ),
-                    ),
                     onPressed: SelectedItems.valid(selectedItems.items)
                         ? () {
                             final otherSideData =
@@ -955,55 +893,13 @@ class _FileManagerViewState extends State<FileManagerView> {
                           }
                         : null,
                     icon: isLocal
-                        ? Text(
-                            translate('Send'),
-                            textAlign: TextAlign.right,
-                            style: TextStyle(
-                              color: selectedItems.items.isEmpty
-                                  ? Theme.of(context).brightness ==
-                                          Brightness.light
-                                      ? MyTheme.grayBg
-                                      : MyTheme.darkGray
-                                  : Colors.white,
-                            ),
-                          )
+                        ? Text(translate('Send'))
                         : isWeb
                             ? Offstage()
-                            : RotatedBox(
-                                quarterTurns: 2,
-                                child: SvgPicture.asset(
-                                  "assets/arrow.svg",
-                                  colorFilter: svgColor(
-                                      selectedItems.items.isEmpty
-                                          ? Theme.of(context).brightness ==
-                                                  Brightness.light
-                                              ? MyTheme.grayBg
-                                              : MyTheme.darkGray
-                                          : Colors.white),
-                                  alignment: Alignment.bottomRight,
-                                ),
-                              ),
+                            : const Icon(MsIcons.arrowLeft, size: 16),
                     label: isLocal
-                        ? SvgPicture.asset(
-                            "assets/arrow.svg",
-                            colorFilter: svgColor(selectedItems.items.isEmpty
-                                ? Theme.of(context).brightness ==
-                                        Brightness.light
-                                    ? MyTheme.grayBg
-                                    : MyTheme.darkGray
-                                : Colors.white),
-                          )
-                        : Text(
-                            translate(isWeb ? 'Download' : 'Receive'),
-                            style: TextStyle(
-                              color: selectedItems.items.isEmpty
-                                  ? Theme.of(context).brightness ==
-                                          Brightness.light
-                                      ? MyTheme.grayBg
-                                      : MyTheme.darkGray
-                                  : Colors.white,
-                            ),
-                          ),
+                        ? const Icon(MsIcons.arrowRight, size: 16)
+                        : Text(translate(isWeb ? 'Download' : 'Receive')),
                   )),
             ],
           ).marginOnly(top: 8.0)
@@ -1067,11 +963,8 @@ class _FileManagerViewState extends State<FileManagerView> {
               .toList(),
           elevation: 8,
         ),
-        child: SvgPicture.asset(
-          "assets/dots.svg",
-          colorFilter: svgColor(Theme.of(context).tabBarTheme.labelColor),
-        ),
-        color: Theme.of(context).cardColor,
+        child: _toolIcon(context, MsIcons.ellipsisVertical),
+        color: Colors.transparent,
         hoverColor: Theme.of(context).hoverColor,
       ),
     );
@@ -1195,11 +1088,9 @@ class _FileManagerViewState extends State<FileManagerView> {
             child: Obx(() => Container(
                 decoration: BoxDecoration(
                   color: selectedItems.items.contains(entry)
-                      ? MyTheme.button
-                      : Theme.of(context).cardColor,
-                  borderRadius: BorderRadius.all(
-                    Radius.zero,
-                  ),
+                      ? MsColors.of(context).hoverStrong
+                      : null,
+                  borderRadius: MsRadius.piece,
                   border: rightClickEntry.value == entry
                       ? Border.all(
                           color: MyTheme.button,
@@ -1214,6 +1105,7 @@ class _FileManagerViewState extends State<FileManagerView> {
                   children: [
                     Expanded(
                       child: InkWell(
+                        borderRadius: MsRadius.piece,
                         child: Row(
                           children: [
                             GestureDetector(
@@ -1233,22 +1125,13 @@ class _FileManagerViewState extends State<FileManagerView> {
                                                         .color
                                                         ?.withOpacity(0.7))
                                                 .paddingAll(4)
-                                            : SvgPicture.asset(
+                                            : _toolIcon(
+                                                context,
                                                 entry.isFile
-                                                    ? "assets/file.svg"
-                                                    : "assets/folder.svg",
-                                                colorFilter: svgColor(
-                                                    Theme.of(context)
-                                                        .tabBarTheme
-                                                        .labelColor),
-                                              ),
+                                                    ? MsIcons.file
+                                                    : MsIcons.folder),
                                         Expanded(
                                             child: Text(entry.name.nonBreaking,
-                                                style: TextStyle(
-                                                    color: selectedItems.items
-                                                            .contains(entry)
-                                                        ? Colors.white
-                                                        : null),
                                                 overflow:
                                                     TextOverflow.ellipsis))
                                       ]),
@@ -1273,10 +1156,7 @@ class _FileManagerViewState extends State<FileManagerView> {
                                         overflow: TextOverflow.ellipsis,
                                         style: TextStyle(
                                           fontSize: 12,
-                                          color: selectedItems.items
-                                                  .contains(entry)
-                                              ? Colors.white70
-                                              : MyTheme.darkGray,
+                                          color: MsColors.of(context).muted,
                                         ),
                                       )),
                                 ),
@@ -1299,11 +1179,8 @@ class _FileManagerViewState extends State<FileManagerView> {
                                     sizeStr,
                                     overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
-                                        fontSize: 10,
-                                        color:
-                                            selectedItems.items.contains(entry)
-                                                ? Colors.white70
-                                                : MyTheme.darkGray),
+                                        fontSize: 12,
+                                        color: MsColors.of(context).muted),
                                   ),
                                 ),
                                 onTap: onTap,
@@ -1592,8 +1469,9 @@ class _FileManagerViewState extends State<FileManagerView> {
                     ascending.value != null
                         ? Icon(
                             ascending.value!
-                                ? Icons.keyboard_arrow_up_rounded
-                                : Icons.keyboard_arrow_down_rounded,
+                                ? MsIcons.chevronUp
+                                : MsIcons.chevronDown,
+                            size: 14,
                           )
                         : SizedBox()
                   ],
@@ -1635,7 +1513,7 @@ class _FileManagerViewState extends State<FileManagerView> {
                     },
                     child: BreadCrumb(
                       items: items,
-                      divider: const Icon(Icons.keyboard_arrow_right_rounded),
+                      divider: const Icon(MsIcons.chevronRight, size: 14),
                       overflow: ScrollableOverflow(
                         controller: _breadCrumbScroller,
                       ),
@@ -1644,7 +1522,7 @@ class _FileManagerViewState extends State<FileManagerView> {
                 ),
                 ActionIcon(
                   message: "",
-                  icon: Icons.keyboard_arrow_down_rounded,
+                  icon: MsIcons.chevronDown,
                   onTap: () async {
                     final renderBox = _locationBarKey.currentContext
                         ?.findRenderObject() as RenderBox;
@@ -1788,12 +1666,11 @@ class _FileManagerViewState extends State<FileManagerView> {
       ..selection = TextSelection.collapsed(offset: text.length);
     return Row(
       children: [
-        SvgPicture.asset(
-          _locationStatus.value == LocationStatus.pathLocation
-              ? "assets/folder.svg"
-              : "assets/search.svg",
-          colorFilter: svgColor(Theme.of(context).tabBarTheme.labelColor),
-        ),
+        _toolIcon(
+            context,
+            _locationStatus.value == LocationStatus.pathLocation
+                ? MsIcons.folder
+                : MsIcons.search),
         Expanded(
           child: TextField(
             focusNode: _locationNode,
@@ -1852,10 +1729,15 @@ int pageDelta(int lead, int first, int last, bool down) {
   return lead > first ? first - lead : -page;
 }
 
+Widget _toolIcon(BuildContext context, IconData icon) => SizedBox(
+    width: 32,
+    height: 32,
+    child: Icon(icon, size: 16, color: MsColors.of(context).muted));
+
 Widget buildWindowsThisPC(BuildContext context, [TextStyle? textStyle]) {
   final color = Theme.of(context).iconTheme.color?.withOpacity(0.7);
   return Row(children: [
-    Icon(Icons.computer, size: 20, color: color),
+    Icon(MsIcons.monitor, size: 20, color: color),
     SizedBox(width: 10),
     Text(translate('This PC'), style: textStyle)
   ]);

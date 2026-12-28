@@ -10,10 +10,10 @@ typedef KBChosenCallback = Future<bool> Function(String);
 
 const double _kImageMarginVertical = 6.0;
 const double _kImageMarginHorizontal = 10.0;
-const double _kImageBoarderWidth = 4.0;
+const double _kImageBoarderWidth = 2.0;
 const double _kImagePaddingWidth = 4.0;
-const Color _kImageBorderColor = Color.fromARGB(125, 202, 247, 2);
-const double _kBorderRadius = 6.0;
+const Color _kImageBorderColor = MyTheme.accent;
+const double _kBorderRadius = 12.0;
 const String _kKBLayoutTypeISO = 'ISO';
 const String _kKBLayoutTypeNotISO = 'Not ISO';
 
@@ -38,7 +38,7 @@ class _KBImage extends StatelessWidget {
     return Obx(() {
       return Container(
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.zero,
+          borderRadius: BorderRadius.circular(_kBorderRadius),
           border: Border.all(
             color: chosenType.value == kbLayoutType
                 ? _kImageBorderColor

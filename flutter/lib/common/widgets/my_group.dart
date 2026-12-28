@@ -8,6 +8,7 @@ import 'package:flutter_hbb/models/state_model.dart';
 import 'package:get/get.dart';
 
 import '../../common.dart';
+import 'memosoft_design.dart';
 
 class MyGroup extends StatefulWidget {
   final EdgeInsets? menuPadding;
@@ -62,9 +63,8 @@ class _MyGroupState extends State<MyGroup> {
       children: [
         Container(
           decoration: BoxDecoration(
-              borderRadius: BorderRadius.zero,
-              border:
-                  Border.all(color: Theme.of(context).colorScheme.background)),
+              borderRadius: MsRadius.piece,
+              border: Border.all(color: MsColors.of(context).line)),
           child: Container(
             width: 150,
             height: double.infinity,
@@ -98,9 +98,8 @@ class _MyGroupState extends State<MyGroup> {
       children: [
         Container(
           decoration: BoxDecoration(
-              borderRadius: BorderRadius.zero,
-              border:
-                  Border.all(color: Theme.of(context).colorScheme.background)),
+              borderRadius: MsRadius.piece,
+              border: Border.all(color: MsColors.of(context).line)),
           child: Container(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -141,7 +140,8 @@ class _MyGroupState extends State<MyGroup> {
           decoration: InputDecoration(
             filled: false,
             prefixIcon: Icon(
-              Icons.search_rounded,
+              MsIcons.search,
+              size: 16,
               color: Theme.of(context).hintColor,
             ).paddingOnly(top: 2),
             hintText: translate("Search"),
@@ -196,114 +196,118 @@ class _MyGroupState extends State<MyGroup> {
     final username = user.name;
     final dn = user.displayNameOrName;
     final isDuplicate = (displayNameCount[dn] ?? 0) > 1;
-    final displayName =
-        isDuplicate && user.displayName.trim().isNotEmpty
-            ? '${user.displayName} (@$username)'
-            : dn;
-    return InkWell(onTap: () {
-      isSelectedDeviceGroup.value = false;
-      if (selectedAccessibleItemName.value != username) {
-        selectedAccessibleItemName.value = username;
-      } else {
-        selectedAccessibleItemName.value = '';
-      }
-    }, child: Obx(
-      () {
-        bool selected = !isSelectedDeviceGroup.value &&
-            selectedAccessibleItemName.value == username;
-        final isMe = username == gFFI.userModel.userName.value;
-        final colorMe = MyTheme.color(context).me!;
-        return Container(
-          decoration: BoxDecoration(
-            color: selected ? MyTheme.color(context).highlight : null,
-            border: Border(
-                bottom: BorderSide(
-                    width: 0.7,
-                    color: Theme.of(context).dividerColor.withOpacity(0.1))),
-          ),
-          child: Container(
-            child: Row(
-              children: [
-                Container(
-                  width: 20,
-                  height: 20,
-                  decoration: BoxDecoration(
-                    color: str2color(username, 0xAF),
-                    shape: BoxShape.circle,
-                  ),
-                  child: Align(
-                    alignment: Alignment.center,
-                    child: Center(
-                      child: Text(
-                        displayName.characters.first.toUpperCase(),
-                        style: TextStyle(color: Colors.white),
-                        textAlign: TextAlign.center,
-                      ),
-                    ),
-                  ),
-                ).marginOnly(right: 4),
-                if (isMe) Flexible(child: Text(displayName)),
-                if (isMe)
-                  Flexible(
-                    child: Container(
-                      margin: EdgeInsets.only(left: 5),
-                      padding: EdgeInsets.symmetric(horizontal: 3, vertical: 1),
+    final displayName = isDuplicate && user.displayName.trim().isNotEmpty
+        ? '${user.displayName} (@$username)'
+        : dn;
+    return InkWell(
+        borderRadius: MsRadius.piece,
+        onTap: () {
+          isSelectedDeviceGroup.value = false;
+          if (selectedAccessibleItemName.value != username) {
+            selectedAccessibleItemName.value = username;
+          } else {
+            selectedAccessibleItemName.value = '';
+          }
+        },
+        child: Obx(
+          () {
+            bool selected = !isSelectedDeviceGroup.value &&
+                selectedAccessibleItemName.value == username;
+            final isMe = username == gFFI.userModel.userName.value;
+            final colorMe = MyTheme.color(context).me!;
+            return Container(
+              decoration: BoxDecoration(
+                color: selected ? MyTheme.color(context).highlight : null,
+                borderRadius: MsRadius.piece,
+              ),
+              child: Container(
+                child: Row(
+                  children: [
+                    Container(
+                      width: 20,
+                      height: 20,
                       decoration: BoxDecoration(
-                          color: colorMe.withAlpha(20),
-                          borderRadius: BorderRadius.all(Radius.zero),
-                          border: Border.all(color: colorMe.withAlpha(100))),
-                      child: Text(
-                        translate('Me'),
-                        style: TextStyle(
-                            color: colorMe.withAlpha(200), fontSize: 12),
+                        color: MsColors.of(context).band,
+                        shape: BoxShape.circle,
                       ),
-                    ),
-                  ),
-                if (!isMe) Expanded(child: Text(displayName)),
-              ],
-            ).paddingSymmetric(vertical: 4),
-          ),
-        );
-      },
-    )).marginSymmetric(horizontal: 12).marginOnly(bottom: 6);
+                      child: Align(
+                        alignment: Alignment.center,
+                        child: Center(
+                          child: Text(
+                            displayName.characters.first.toUpperCase(),
+                            style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                                color: MsColors.of(context).ink),
+                            textAlign: TextAlign.center,
+                          ),
+                        ),
+                      ),
+                    ).marginOnly(right: 4),
+                    if (isMe) Flexible(child: Text(displayName)),
+                    if (isMe)
+                      Flexible(
+                        child: Container(
+                          margin: EdgeInsets.only(left: 5),
+                          padding:
+                              EdgeInsets.symmetric(horizontal: 3, vertical: 1),
+                          decoration: BoxDecoration(
+                              color: colorMe.withAlpha(20),
+                              borderRadius: MsRadius.checkbox,
+                              border:
+                                  Border.all(color: colorMe.withAlpha(100))),
+                          child: Text(
+                            translate('Me'),
+                            style: TextStyle(
+                                color: colorMe.withAlpha(200), fontSize: 12),
+                          ),
+                        ),
+                      ),
+                    if (!isMe) Expanded(child: Text(displayName)),
+                  ],
+                ).paddingSymmetric(vertical: 6, horizontal: 8),
+              ),
+            );
+          },
+        )).marginSymmetric(horizontal: 4).marginOnly(bottom: 2);
   }
 
   Widget _buildDeviceGroupItem(DeviceGroupPayload deviceGroup) {
     final name = deviceGroup.name;
-    return InkWell(onTap: () {
-      isSelectedDeviceGroup.value = true;
-      if (selectedAccessibleItemName.value != name) {
-        selectedAccessibleItemName.value = name;
-      } else {
-        selectedAccessibleItemName.value = '';
-      }
-    }, child: Obx(
-      () {
-        bool selected = isSelectedDeviceGroup.value &&
-            selectedAccessibleItemName.value == name;
-        return Container(
-          decoration: BoxDecoration(
-            color: selected ? MyTheme.color(context).highlight : null,
-            border: Border(
-                bottom: BorderSide(
-                    width: 0.7,
-                    color: Theme.of(context).dividerColor.withOpacity(0.1))),
-          ),
-          child: Container(
-            child: Row(
-              children: [
-                Container(
-                  width: 20,
-                  height: 20,
-                  child: Icon(IconFont.deviceGroupOutline,
-                      color: MyTheme.accent, size: 19),
-                ).marginOnly(right: 4),
-                Expanded(child: Text(name)),
-              ],
-            ).paddingSymmetric(vertical: 4),
-          ),
-        );
-      },
-    )).marginSymmetric(horizontal: 12).marginOnly(bottom: 6);
+    return InkWell(
+        borderRadius: MsRadius.piece,
+        onTap: () {
+          isSelectedDeviceGroup.value = true;
+          if (selectedAccessibleItemName.value != name) {
+            selectedAccessibleItemName.value = name;
+          } else {
+            selectedAccessibleItemName.value = '';
+          }
+        },
+        child: Obx(
+          () {
+            bool selected = isSelectedDeviceGroup.value &&
+                selectedAccessibleItemName.value == name;
+            return Container(
+              decoration: BoxDecoration(
+                color: selected ? MyTheme.color(context).highlight : null,
+                borderRadius: MsRadius.piece,
+              ),
+              child: Container(
+                child: Row(
+                  children: [
+                    Container(
+                      width: 20,
+                      height: 20,
+                      child:
+                          Icon(MsIcons.users, color: MyTheme.accent, size: 16),
+                    ).marginOnly(right: 4),
+                    Expanded(child: Text(name)),
+                  ],
+                ).paddingSymmetric(vertical: 6, horizontal: 8),
+              ),
+            );
+          },
+        )).marginSymmetric(horizontal: 4).marginOnly(bottom: 2);
   }
 }

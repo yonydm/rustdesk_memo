@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hbb/common.dart';
+import 'package:flutter_hbb/common/widgets/memosoft_design.dart';
 import 'package:flutter_hbb/desktop/widgets/tabbar_widget.dart';
 import 'package:flutter_hbb/models/model.dart';
 import 'package:flutter_hbb/models/platform_model.dart';
@@ -200,8 +201,7 @@ class _PortForwardPageState extends State<PortForwardPage>
         buildTunnelInputCell(context,
             controller: localPortController,
             inputFormatters: portInputFormatter),
-        const SizedBox(
-            width: _kColumn1Width, child: Icon(Icons.arrow_forward_sharp)),
+        const SizedBox(width: _kColumn1Width, child: Icon(MsIcons.arrowRight)),
         buildTunnelInputCell(context,
             controller: remoteHostController, hint: 'localhost'),
         buildTunnelInputCell(context,
@@ -273,7 +273,7 @@ class _PortForwardPageState extends State<PortForwardPage>
         SizedBox(
           width: _kColumn4Width,
           child: IconButton(
-            icon: const Icon(Icons.close),
+            icon: const Icon(MsIcons.x),
             onPressed: () async {
               await bind.sessionRemovePortForward(
                   sessionId: _ffi.sessionId, localPort: pf.localPort);
@@ -344,8 +344,7 @@ class _PortForwardPageState extends State<PortForwardPage>
                     ),
                   ),
                   const SizedBox(
-                      width: _kColumn1Width,
-                      child: Icon(Icons.arrow_forward_sharp)),
+                      width: _kColumn1Width, child: Icon(MsIcons.arrowRight)),
                   text2('localhost'),
                   text2('RDP'),
                 ]),

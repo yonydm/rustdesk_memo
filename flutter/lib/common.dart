@@ -29,6 +29,8 @@ import 'package:window_manager/window_manager.dart';
 import 'package:window_size/window_size.dart' as window_size;
 
 import '../consts.dart';
+import 'common/widgets/memosoft_design.dart';
+import 'desktop/widgets/memosoft_frame.dart';
 import 'common/widgets/overlay.dart';
 import 'mobile/pages/file_manager_page.dart';
 import 'mobile/pages/remote_page.dart';
@@ -167,31 +169,31 @@ class ColorThemeExtension extends ThemeExtension<ColorThemeExtension> {
   final Color? divider;
 
   static final light = ColorThemeExtension(
-    border: Color(0xFFDEDEDE),
-    border2: Color(0xFFBBBBBB),
-    border3: Colors.black26,
-    highlight: Color(0xFFF2F2F2),
+    border: MsColors.light.line,
+    border2: MsColors.light.fieldBorder,
+    border3: MsColors.light.line,
+    highlight: MsColors.light.hoverStrong,
     drag_indicator: Colors.grey[800],
     shadow: Colors.black,
-    errorBannerBg: Color(0xFFFDEEEB),
+    errorBannerBg: MsColors.light.band,
     me: Colors.green,
-    toastBg: Colors.black.withOpacity(0.6),
-    toastText: Colors.white,
-    divider: Colors.black38,
+    toastBg: MsColors.light.center,
+    toastText: MsColors.light.ink,
+    divider: MsColors.light.line,
   );
 
   static final dark = ColorThemeExtension(
-    border: Color(0xFF222222),
-    border2: Color(0xFFE5E5E5),
-    border3: Colors.white24,
-    highlight: Color(0xFF161616),
+    border: MsColors.dark.line,
+    border2: MsColors.dark.fieldBorder,
+    border3: MsColors.dark.line,
+    highlight: MsColors.dark.hoverStrong,
     drag_indicator: Colors.grey,
     shadow: Colors.grey,
-    errorBannerBg: Color(0xFF470F2D),
+    errorBannerBg: MsColors.dark.band,
     me: Colors.greenAccent,
-    toastBg: Colors.white.withOpacity(0.6),
-    toastText: Colors.black,
-    divider: Colors.white38,
+    toastBg: MsColors.dark.center,
+    toastText: MsColors.dark.ink,
+    divider: MsColors.dark.line,
   );
 
   @override
@@ -248,32 +250,32 @@ class ColorThemeExtension extends ThemeExtension<ColorThemeExtension> {
 class MyTheme {
   MyTheme._();
 
-  // Memosoft design system: neutral greys, one orange accent, no rounding.
-  static const Color grayBg = Color(0xFFF2F2F2);
+  // Memosoft design system: same values as MsColors, const so that upstream can use them.
+  static const Color grayBg = Color(0xFFF3F3F3);
   static const Color accent = Color(0xFFF97316);
   static const Color accent50 = Color(0x77F97316);
   static const Color accent80 = Color(0xAAF97316);
   static const Color canvasColor = Color(0xFF212121);
-  static const Color border = Color(0xFFDEDEDE);
+  static const Color border = Color(0xFFE4E4E4);
   static const Color idColor = Color(0xFFF97316);
   static const Color darkGray = Color.fromARGB(255, 148, 148, 148);
   static const Color cmIdColor = Color(0xFF21790B);
   static const Color dark = Colors.black87;
   static const Color button = Color(0xFFF97316);
-  static const Color hoverBorder = Color(0xFF999999);
+  static const Color hoverBorder = Color(0xFF8C8C8C);
 
   static const String fontFamily = 'Geist';
-  static const Color foreground = Color(0xFF171717);
+  static const Color foreground = Color(0xFF161616);
   static const Color mutedForeground = Color(0xFF636363);
-  static const Color darkBackground = Color(0xFF030303);
-  static const Color darkCard = Color(0xFF0B0B0B);
-  static const Color darkMuted = Color(0xFF161616);
-  static const Color darkBorder = Color(0xFF222222);
+  static const Color darkForeground = Color(0xFFF2F2F2);
+  static const Color darkBackground = Color(0xFF0D0E0F);
+  static const Color darkCard = Color(0xFF17181A);
+  static const Color darkBorder = Color(0xFF26282B);
 
   // ListTile
   static const ListTileThemeData listTileTheme = ListTileThemeData(
     shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.zero,
+      borderRadius: MsRadius.piece,
     ),
   );
 
@@ -290,8 +292,9 @@ class MyTheme {
   // Checkbox
   static const CheckboxThemeData checkboxTheme = CheckboxThemeData(
     splashRadius: 0,
+    side: BorderSide(color: hoverBorder, width: 1.5),
     shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.zero,
+      borderRadius: MsRadius.checkbox,
     ),
   );
 
@@ -305,17 +308,130 @@ class MyTheme {
     style: TextButton.styleFrom(
       padding: EdgeInsets.symmetric(horizontal: mobileTextButtonPaddingLR),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.zero,
+        borderRadius: MsRadius.piece,
       ),
     ),
   );
 
   //tooltip
-  static TooltipThemeData tooltipTheme() {
+  static TooltipThemeData tooltipTheme(MsColors colors) {
     return TooltipThemeData(
-      waitDuration: Duration(seconds: 1, milliseconds: 500),
+      waitDuration: Duration(milliseconds: 500),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      margin: const EdgeInsets.symmetric(horizontal: 8),
+      textStyle: TextStyle(
+          fontFamily: fontFamily, fontSize: 12, height: 1.35, color: colors.ink),
+      decoration: BoxDecoration(
+        color: colors.center,
+        borderRadius: MsRadius.piece,
+        border: Border.all(color: colors.line),
+        boxShadow: [colors.shadow],
+      ),
     );
   }
+
+  // The parts of the theme that Memosoft draws the same way in light and dark
+  static DialogTheme msDialogTheme(MsColors colors) => DialogTheme(
+        backgroundColor: colors.center,
+        elevation: 12,
+        shadowColor: Colors.black38,
+        titleTextStyle: TextStyle(
+            fontFamily: fontFamily,
+            fontSize: 16,
+            height: 24 / 16,
+            fontWeight: FontWeight.w600,
+            color: colors.ink),
+        contentTextStyle: TextStyle(
+            fontFamily: fontFamily,
+            fontSize: 14,
+            height: 20 / 14,
+            color: colors.ink),
+        shape: RoundedRectangleBorder(
+          borderRadius: MsRadius.container,
+          side: BorderSide(color: colors.line),
+        ),
+      );
+
+  static InputDecorationTheme msInputTheme(MsColors colors) =>
+      InputDecorationTheme(
+        fillColor: colors.center,
+        filled: true,
+        isDense: true,
+        hoverColor: Colors.transparent,
+        // 40 px high with the text of the fields, on the compact density of the desktop
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+        hintStyle: TextStyle(color: colors.muted),
+        labelStyle: TextStyle(color: colors.muted),
+        floatingLabelStyle: TextStyle(color: colors.muted),
+        prefixIconColor: colors.muted,
+        suffixIconColor: colors.muted,
+        // One stateful border, so that the fields that set their own `border` still win
+        border: MaterialStateOutlineInputBorder.resolveWith((states) {
+          final focused = states.contains(MaterialState.focused);
+          final color = states.contains(MaterialState.error)
+              ? colors.danger
+              : states.contains(MaterialState.disabled)
+                  ? colors.line
+                  : focused
+                      ? colors.ink
+                      : colors.fieldBorder;
+          return OutlineInputBorder(
+            borderRadius: MsRadius.piece,
+            borderSide: BorderSide(color: color, width: focused ? 2 : 1),
+          );
+        }),
+      );
+
+  static const _msButtonPadding = EdgeInsets.symmetric(horizontal: 16);
+  static const _msButtonShape =
+      RoundedRectangleBorder(borderRadius: MsRadius.piece);
+  static const _msButtonText = TextStyle(
+      fontFamily: fontFamily, fontSize: 14, fontWeight: FontWeight.w500);
+
+  static ElevatedButtonThemeData msElevatedButtonTheme(MsColors colors) =>
+      ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: colors.brand,
+          foregroundColor: colors.onBrand,
+          disabledBackgroundColor: colors.hoverStrong,
+          disabledForegroundColor: colors.muted,
+          elevation: 0,
+          shadowColor: Colors.transparent,
+          minimumSize: const Size(0, 40),
+          padding: _msButtonPadding,
+          visualDensity: VisualDensity.standard,
+          textStyle: _msButtonText,
+          shape: _msButtonShape,
+        ),
+      );
+
+  static OutlinedButtonThemeData msOutlinedButtonTheme(MsColors colors) =>
+      OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          backgroundColor: Colors.transparent,
+          foregroundColor: colors.ink,
+          disabledForegroundColor: colors.muted,
+          side: BorderSide(color: colors.line),
+          minimumSize: const Size(0, 40),
+          padding: _msButtonPadding,
+          visualDensity: VisualDensity.standard,
+          textStyle: _msButtonText,
+          shape: _msButtonShape,
+        ),
+      );
+
+  static PopupMenuThemeData msPopupMenuTheme(MsColors colors) =>
+      PopupMenuThemeData(
+        color: colors.center,
+        elevation: 8,
+        shadowColor: Colors.black38,
+        menuPadding: const EdgeInsets.all(4),
+        shape: RoundedRectangleBorder(
+          side: BorderSide(color: colors.line),
+          borderRadius: MsRadius.container,
+        ),
+      );
 
   // Dialogs
   static const double dialogPadding = 24;
@@ -345,7 +461,7 @@ class MyTheme {
   }
 
   static EdgeInsets dialogButtonPadding = (isDesktop || isWebDesktop)
-      ? EdgeInsets.only(left: dialogPadding)
+      ? EdgeInsets.only(left: 16)
       : EdgeInsets.only(left: dialogPadding / 3);
 
   static ScrollbarThemeData scrollbarTheme = ScrollbarThemeData(
@@ -379,47 +495,29 @@ class MyTheme {
     useMaterial3: false,
     brightness: Brightness.light,
     fontFamily: fontFamily,
-    hoverColor: grayBg,
+    hoverColor: MsColors.light.hover,
     dividerColor: border,
     scaffoldBackgroundColor: Colors.white,
     dialogBackgroundColor: Colors.white,
     appBarTheme: AppBarTheme(
       shadowColor: Colors.transparent,
     ),
-    dialogTheme: DialogTheme(
-      elevation: 15,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.zero,
-        side: BorderSide(
-          width: 1,
-          color: border,
-        ),
-      ),
-    ),
+    dialogTheme: msDialogTheme(MsColors.light),
     scrollbarTheme: scrollbarTheme,
-    inputDecorationTheme: isDesktop
-        ? InputDecorationTheme(
-            fillColor: grayBg,
-            filled: true,
-            isDense: true,
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.zero,
-            ),
-          )
-        : null,
+    inputDecorationTheme: isDesktop ? msInputTheme(MsColors.light) : null,
     textTheme: const TextTheme(
         titleLarge: TextStyle(fontSize: 19, color: foreground),
         titleSmall: TextStyle(fontSize: 14, color: foreground),
         bodySmall: TextStyle(fontSize: 12, color: foreground, height: 1.25),
         bodyMedium: TextStyle(fontSize: 14, color: foreground, height: 1.25),
-        labelLarge: TextStyle(fontSize: 16.0, color: MyTheme.accent80)),
+        labelLarge: TextStyle(fontSize: 16.0, color: foreground)),
     cardColor: grayBg,
-    hintColor: Color(0xFFAAAAAA),
+    hintColor: mutedForeground,
     visualDensity: VisualDensity.adaptivePlatformDensity,
     tabBarTheme: const TabBarTheme(
-      labelColor: Colors.black87,
+      labelColor: foreground,
     ),
-    tooltipTheme: tooltipTheme(),
+    tooltipTheme: tooltipTheme(MsColors.light),
     splashColor: (isDesktop || isWebDesktop) ? Colors.transparent : null,
     highlightColor: (isDesktop || isWebDesktop) ? Colors.transparent : null,
     splashFactory: (isDesktop || isWebDesktop) ? NoSplash.splashFactory : null,
@@ -427,33 +525,13 @@ class MyTheme {
         ? TextButtonThemeData(
             style: TextButton.styleFrom(
               splashFactory: NoSplash.splashFactory,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.zero,
-              ),
+              foregroundColor: foreground,
+              shape: _msButtonShape,
             ),
           )
         : mobileTextButtonTheme,
-    elevatedButtonTheme: ElevatedButtonThemeData(
-      style: ElevatedButton.styleFrom(
-        backgroundColor: MyTheme.accent,
-        foregroundColor: Colors.white,
-        elevation: 0,
-        shadowColor: Colors.transparent,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.zero,
-        ),
-      ),
-    ),
-    outlinedButtonTheme: OutlinedButtonThemeData(
-      style: OutlinedButton.styleFrom(
-        backgroundColor: Colors.transparent,
-        foregroundColor: foreground,
-        side: BorderSide(color: border, width: 1),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.zero,
-        ),
-      ),
-    ),
+    elevatedButtonTheme: msElevatedButtonTheme(MsColors.light),
+    outlinedButtonTheme: msOutlinedButtonTheme(MsColors.light),
     switchTheme: switchTheme(),
     radioTheme: radioTheme(),
     checkboxTheme: checkboxTheme,
@@ -462,14 +540,12 @@ class MyTheme {
         style:
             MenuStyle(backgroundColor: MaterialStatePropertyAll(Colors.white))),
     colorScheme: ColorScheme.light(
-        primary: accent, secondary: accent, background: grayBg),
-    popupMenuTheme: PopupMenuThemeData(
-        color: Colors.white,
-        shape: RoundedRectangleBorder(
-          side: BorderSide(
-              color: (isDesktop || isWebDesktop) ? border : Colors.transparent),
-          borderRadius: BorderRadius.zero,
-        )),
+        primary: accent,
+        secondary: accent,
+        background: grayBg,
+        onSurface: foreground,
+        error: MsColors.light.danger),
+    popupMenuTheme: msPopupMenuTheme(MsColors.light),
   ).copyWith(
     extensions: <ThemeExtension<dynamic>>[
       ColorThemeExtension.light,
@@ -480,33 +556,17 @@ class MyTheme {
     useMaterial3: false,
     brightness: Brightness.dark,
     fontFamily: fontFamily,
-    hoverColor: darkMuted,
+    hoverColor: MsColors.dark.hover,
     dividerColor: darkBorder,
     scaffoldBackgroundColor: darkBackground,
-    dialogBackgroundColor: darkCard,
+    dialogBackgroundColor: darkBackground,
     appBarTheme: AppBarTheme(
       shadowColor: Colors.transparent,
     ),
-    dialogTheme: DialogTheme(
-      elevation: 15,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.zero,
-        side: BorderSide(
-          width: 1,
-          color: darkBorder,
-        ),
-      ),
-    ),
+    dialogTheme: msDialogTheme(MsColors.dark),
     scrollbarTheme: scrollbarThemeDark,
     inputDecorationTheme: (isDesktop || isWebDesktop)
-        ? InputDecorationTheme(
-            fillColor: darkMuted,
-            filled: true,
-            isDense: true,
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.zero,
-            ),
-          )
+        ? msInputTheme(MsColors.dark)
         : null,
     textTheme: const TextTheme(
       titleLarge: TextStyle(fontSize: 19),
@@ -516,15 +576,15 @@ class MyTheme {
       labelLarge: TextStyle(
         fontSize: 16.0,
         fontWeight: FontWeight.bold,
-        color: accent80,
+        color: darkForeground,
       ),
     ),
     cardColor: darkCard,
     visualDensity: VisualDensity.adaptivePlatformDensity,
     tabBarTheme: const TabBarTheme(
-      labelColor: Colors.white70,
+      labelColor: darkForeground,
     ),
-    tooltipTheme: tooltipTheme(),
+    tooltipTheme: tooltipTheme(MsColors.dark),
     splashColor: (isDesktop || isWebDesktop) ? Colors.transparent : null,
     highlightColor: (isDesktop || isWebDesktop) ? Colors.transparent : null,
     splashFactory: (isDesktop || isWebDesktop) ? NoSplash.splashFactory : null,
@@ -533,55 +593,28 @@ class MyTheme {
             style: TextButton.styleFrom(
               splashFactory: NoSplash.splashFactory,
               disabledForegroundColor: Colors.white70,
-              foregroundColor: Colors.white70,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.zero,
-              ),
+              foregroundColor: darkForeground,
+              shape: _msButtonShape,
             ),
           )
         : mobileTextButtonTheme,
-    elevatedButtonTheme: ElevatedButtonThemeData(
-      style: ElevatedButton.styleFrom(
-        backgroundColor: MyTheme.accent,
-        foregroundColor: Colors.white,
-        disabledForegroundColor: Colors.white70,
-        disabledBackgroundColor: Colors.white10,
-        elevation: 0,
-        shadowColor: Colors.transparent,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.zero,
-        ),
-      ),
-    ),
-    outlinedButtonTheme: OutlinedButtonThemeData(
-      style: OutlinedButton.styleFrom(
-        backgroundColor: Colors.transparent,
-        side: BorderSide(color: darkBorder, width: 1),
-        disabledForegroundColor: Colors.white70,
-        foregroundColor: Colors.white70,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.zero,
-        ),
-      ),
-    ),
+    elevatedButtonTheme: msElevatedButtonTheme(MsColors.dark),
+    outlinedButtonTheme: msOutlinedButtonTheme(MsColors.dark),
     switchTheme: switchTheme(),
     radioTheme: radioTheme(),
     checkboxTheme: checkboxTheme,
     listTileTheme: listTileTheme,
     menuBarTheme: MenuBarThemeData(
         style: MenuStyle(
-            backgroundColor: MaterialStatePropertyAll(Color(0xFF121212)))),
+            backgroundColor: MaterialStatePropertyAll(darkBackground))),
     colorScheme: ColorScheme.dark(
       primary: accent,
       secondary: accent,
       background: darkCard,
+      onSurface: darkForeground,
+      error: MsColors.dark.danger,
     ),
-    popupMenuTheme: PopupMenuThemeData(
-        color: darkCard,
-        shape: RoundedRectangleBorder(
-          side: BorderSide(color: darkBorder),
-          borderRadius: BorderRadius.zero,
-        )),
+    popupMenuTheme: msPopupMenuTheme(MsColors.dark),
   ).copyWith(
     extensions: <ThemeExtension<dynamic>>[
       ColorThemeExtension.dark,
@@ -653,7 +686,7 @@ final ButtonStyle flatButtonStyle = TextButton.styleFrom(
   minimumSize: Size(0, 36),
   padding: EdgeInsets.symmetric(horizontal: 16.0, vertical: 10.0),
   shape: const RoundedRectangleBorder(
-    borderRadius: BorderRadius.all(Radius.zero),
+    borderRadius: MsRadius.piece,
   ),
 );
 
@@ -1043,20 +1076,15 @@ void showToast(String text,
         child: Align(
             alignment: alignment,
             child: Container(
-              decoration: BoxDecoration(
-                color: MyTheme.color(context).toastBg,
-                borderRadius: const BorderRadius.all(
-                  Radius.zero,
-                ),
-              ),
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 5),
+              decoration: msPanelDecoration(context),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               child: Text(
                 text,
                 textAlign: TextAlign.center,
                 style: TextStyle(
                     decoration: TextDecoration.none,
-                    fontWeight: FontWeight.w300,
-                    fontSize: 18,
+                    fontWeight: FontWeight.w400,
+                    fontSize: 14,
                     color: MyTheme.color(context).toastText),
               ),
             )));
@@ -1332,7 +1360,7 @@ Color? _msgboxColor(String type) {
     return Color(0xFF32bea6);
   }
   if (type.contains("error") || type == "re-input-password") {
-    return Color(0xFFE04F5F);
+    return MsColors.light.danger;
   }
   return MyTheme.accent;
 }
@@ -1340,22 +1368,22 @@ Color? _msgboxColor(String type) {
 Widget msgboxIcon(String type) {
   IconData? iconData;
   if (type.contains("error") || type == "re-input-password") {
-    iconData = Icons.cancel;
+    iconData = MsIcons.circleX;
   }
   if (type.contains("success")) {
-    iconData = Icons.check_circle;
+    iconData = MsIcons.circleCheck;
   }
   if (type == "wait-uac" || type == "wait-remote-accept-nook") {
-    iconData = Icons.hourglass_top;
+    iconData = MsIcons.hourglass;
   }
   if (type == 'on-uac' || type == 'on-foreground-elevated') {
-    iconData = Icons.admin_panel_settings;
+    iconData = MsIcons.shield;
   }
   if (type.contains('info')) {
-    iconData = Icons.info;
+    iconData = MsIcons.info;
   }
   if (iconData != null) {
-    return Icon(iconData, size: 50, color: _msgboxColor(type))
+    return Icon(iconData, size: 32, color: _msgboxColor(type))
         .marginOnly(right: 16);
   }
 
@@ -1713,7 +1741,7 @@ Future<bool> matchPeer(
 }
 
 /// Get the image for the current [platform].
-Widget getPlatformImage(String platform, {double size = 50}) {
+Widget getPlatformImage(String platform, {double size = 50, Color? color}) {
   if (platform.isEmpty) {
     return Container(width: size, height: size);
   }
@@ -1725,7 +1753,8 @@ Widget getPlatformImage(String platform, {double size = 50}) {
   } else {
     platform = platform.toLowerCase();
   }
-  return SvgPicture.asset('assets/$platform.svg', height: size, width: size);
+  return SvgPicture.asset('assets/$platform.svg',
+      height: size, width: size, colorFilter: svgColor(color));
 }
 
 class LastWindowPosition {
@@ -3281,7 +3310,7 @@ Widget unreadMessageCountBuilder(RxInt? count,
 Widget unreadTopRightBuilder(RxInt? count, {Widget? icon}) {
   return Stack(
     children: [
-      icon ?? Icon(Icons.chat),
+      icon ?? Icon(MsIcons.messageCircle),
       Positioned(
           top: 0,
           right: 0,
@@ -3313,7 +3342,7 @@ Widget buildErrorBanner(BuildContext context,
             children: [
               FittedBox(
                 child: Icon(
-                  Icons.info,
+                  MsIcons.info,
                   color: Color.fromARGB(255, 249, 81, 81),
                 ),
               ).marginAll(4),
@@ -3341,7 +3370,7 @@ Widget buildErrorBanner(BuildContext context,
                   onTap: () {
                     close.call();
                   },
-                  child: Icon(Icons.close).marginSymmetric(horizontal: 5),
+                  child: Icon(MsIcons.x).marginSymmetric(horizontal: 5),
                 ),
               ).marginAll(4)
             ],
@@ -3736,23 +3765,24 @@ class ComboBox extends StatelessWidget {
               ? MyTheme.color(context).border2 ?? MyTheme.border
               : MyTheme.border,
         ),
-        borderRadius:
-            BorderRadius.zero, //border raiuds of dropdown button
+        borderRadius: MsRadius.piece, //border raiuds of dropdown button
       ),
-      height: 42, // should be the height of a TextField
+      height: 40, // should be the height of a TextField
       child: Obx(() => DropdownButton<String>(
             isExpanded: true,
             value: ref.value,
-            elevation: 16,
+            elevation: 8,
+            borderRadius: MsRadius.container,
             underline: Container(),
             style: TextStyle(
+                fontFamily: MyTheme.fontFamily,
                 color: enabled
                     ? Theme.of(context).textTheme.titleMedium?.color
                     : disabledTextColor(context, enabled)),
             icon: const Icon(
-              Icons.expand_more_sharp,
-              size: 20,
-            ).marginOnly(right: 15),
+              MsIcons.chevronDown,
+              size: 16,
+            ).marginOnly(right: 12),
             onChanged: enabled
                 ? (String? newValue) {
                     if (newValue != null && newValue != ref.value) {
@@ -3767,9 +3797,9 @@ class ComboBox extends StatelessWidget {
                 value: value,
                 child: Text(
                   value,
-                  style: const TextStyle(fontSize: 15),
+                  style: const TextStyle(fontSize: 14),
                   overflow: TextOverflow.ellipsis,
-                ).marginOnly(left: 15),
+                ).marginOnly(left: 12),
               );
             }).toList(),
           )),
@@ -3890,7 +3920,7 @@ Size getIncomingOnlyHomeSize() {
   final magicWidth = isWindows ? 11.0 : 2.0;
   final magicHeight = 10.0;
   return imcomingOnlyHomeSize +
-      Offset(magicWidth, kDesktopRemoteTabBarHeight + magicHeight);
+      Offset(magicWidth, kMsBarHeight + magicHeight);
 }
 
 Size getIncomingOnlySettingsSize() {
@@ -4329,7 +4359,7 @@ Widget? buildAvatarWidget({
 
   final radius = borderRadius ?? size / 2;
   return ClipRRect(
-    borderRadius: BorderRadius.zero,
+    borderRadius: BorderRadius.circular(radius),
     child: Image(
       image: imageProvider,
       width: size,

@@ -7,9 +7,11 @@ import 'package:desktop_multi_window/desktop_multi_window.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart' hide TabBarTheme;
 import 'package:flutter_hbb/common.dart';
+import 'package:flutter_hbb/common/widgets/memosoft_design.dart';
 import 'package:flutter_hbb/consts.dart';
 import 'package:flutter_hbb/desktop/pages/remote_page.dart';
 import 'package:flutter_hbb/desktop/pages/view_camera_page.dart';
+import 'package:flutter_hbb/desktop/widgets/memosoft_frame.dart';
 import 'package:flutter_hbb/main.dart';
 import 'package:flutter_hbb/models/platform_model.dart';
 import 'package:flutter_hbb/models/state_model.dart';
@@ -523,6 +525,7 @@ class _DesktopTabState extends State<DesktopTab>
 
   @override
   Widget build(BuildContext context) {
+    if (tabType == DesktopTabType.main) return _buildMsMain();
     return Column(children: [
       Obx(() {
         if (stateGlobal.showTabBar.isTrue &&
@@ -552,6 +555,18 @@ class _DesktopTabState extends State<DesktopTab>
           child: pageViewBuilder != null
               ? pageViewBuilder!(_buildPageView())
               : _buildPageView())
+    ]);
+  }
+
+  // Laid out from the bottom up so that the bar is painted last: the selected tab covers the
+  // line of the center.
+  Widget _buildMsMain() {
+    return Column(verticalDirection: VerticalDirection.up, children: [
+      Expanded(child: _buildPageView()),
+      Obx(() => stateGlobal.showTabBar.isTrue &&
+              !(kUseCompatibleUiMode && isHideSingleItem())
+          ? SizedBox(height: kMsBarHeight, child: _buildBar())
+          : const SizedBox(height: kMsGap)),
     ]);
   }
 
@@ -623,7 +638,9 @@ class _DesktopTabState extends State<DesktopTab>
                               .then((value) => stateGlobal.setMaximized(value));
                         }
                       }
-                    : (isIncomingHomePage ? () {} : null), // Keep tap recognizer for Windows touch.
+                    : (isIncomingHomePage
+                        ? () {}
+                        : null), // Keep tap recognizer for Windows touch.
                 onPanStart: (_) => startDragging(isMainWindow),
                 onPanCancel: () {
                   // We want to disable dragging of the tab area in the tab bar.
@@ -644,24 +661,27 @@ class _DesktopTabState extends State<DesktopTab>
                         child: const SizedBox(
                           width: 78,
                         )),
-                    Offstage(
-                      offstage: kUseCompatibleUiMode || isMacOS,
-                      child: Row(children: [
-                        Offstage(
-                          offstage: !showLogo,
-                          child: loadIcon(16),
+                    if (tabType == DesktopTabType.main)
+                      const MsBarLogo()
+                    else
+                      Offstage(
+                        offstage: kUseCompatibleUiMode || isMacOS,
+                        child: Row(children: [
+                          Offstage(
+                            offstage: !showLogo,
+                            child: loadIcon(16),
+                          ),
+                          Offstage(
+                              offstage: !showTitle,
+                              child: Text(
+                                appDisplayName,
+                                style: const TextStyle(fontSize: 13),
+                              ).marginOnly(left: 2))
+                        ]).marginOnly(
+                          left: 5,
+                          right: 10,
                         ),
-                        Offstage(
-                            offstage: !showTitle,
-                            child: Text(
-                              appDisplayName,
-                              style: const TextStyle(fontSize: 13),
-                            ).marginOnly(left: 2))
-                      ]).marginOnly(
-                        left: 5,
-                        right: 10,
                       ),
-                    ),
                     Expanded(
                         child: Listener(
                             // handle mouse wheel
@@ -747,6 +767,10 @@ class WindowActionPanel extends StatefulWidget {
 }
 
 class WindowActionPanelState extends State<WindowActionPanel> {
+  double get _boxSize => widget.tabController.tabType == DesktopTabType.main
+      ? kMsBarButtonSize
+      : _kTabBarHeight - 1;
+
   bool showTabDowndown() {
     return widget.tabController.state.value.tabs.length > 1 &&
         (widget.tabController.tabType == DesktopTabType.remoteScreen ||
@@ -784,6 +808,7 @@ class WindowActionPanelState extends State<WindowActionPanel> {
             children: [
               if (widget.showMinimize && !isMacOS)
                 ActionIcon(
+                  boxSize: _boxSize,
                   message: 'Minimize',
                   icon: IconFont.min,
                   onTap: () {
@@ -797,6 +822,7 @@ class WindowActionPanelState extends State<WindowActionPanel> {
                 ),
               if (widget.showMaximize && !isMacOS)
                 Obx(() => ActionIcon(
+                      boxSize: _boxSize,
                       message: stateGlobal.isMaximized.isTrue
                           ? 'Restore'
                           : 'Maximize',
@@ -810,6 +836,7 @@ class WindowActionPanelState extends State<WindowActionPanel> {
                     )),
               if (widget.showClose && !isMacOS)
                 ActionIcon(
+                  boxSize: _boxSize,
                   message: 'Close',
                   icon: IconFont.close,
                   onTap: () async {
@@ -894,9 +921,9 @@ Future<bool> closeConfirmDialog() async {
 
     return CustomAlertDialog(
       title: Row(children: [
-        const Icon(Icons.warning_amber_sharp,
-            color: Colors.redAccent, size: 28),
-        const SizedBox(width: 10),
+        Icon(MsIcons.triangleAlert,
+            color: MsColors.of(context).warning, size: 16),
+        const SizedBox(width: 8),
         Text(translate("Warning")),
       ]),
       content: Column(
@@ -985,6 +1012,9 @@ class _ListView extends StatelessWidget {
         controller: state.value.scrollController,
         scrollDirection: Axis.horizontal,
         shrinkWrap: true,
+        clipBehavior: controller.tabType == DesktopTabType.main
+            ? Clip.none
+            : Clip.hardEdge,
         physics: const BouncingScrollPhysics(),
         children: isHideSingleItem()
             ? List.empty()
@@ -1089,11 +1119,11 @@ class _TabState extends State<_Tab> with RestorationMixin {
         offstage: !showIcon,
         child: Icon(
           isSelected ? widget.selectedIcon : widget.unselectedIcon,
-          size: _kIconSize,
+          size: widget.tabType == DesktopTabType.main ? 16 : _kIconSize,
           color: isSelected
               ? MyTheme.tabbar(context).selectedTabIconColor
               : MyTheme.tabbar(context).unSelectedTabIconColor,
-        ).paddingOnly(right: 5));
+        ).paddingOnly(right: widget.tabType == DesktopTabType.main ? 8 : 5));
     final labelWidget = Obx(() {
       return ConstrainedBox(
           constraints: BoxConstraints(maxWidth: widget.maxLabelWidth ?? 200),
@@ -1106,6 +1136,10 @@ class _TabState extends State<_Tab> with RestorationMixin {
                   : widget.label.value,
               textAlign: TextAlign.center,
               style: TextStyle(
+                  fontWeight:
+                      isSelected && widget.tabType == DesktopTabType.main
+                          ? FontWeight.w600
+                          : null,
                   color: isSelected
                       ? MyTheme.tabbar(context).selectedTextColor
                       : MyTheme.tabbar(context).unSelectedTextColor),
@@ -1159,6 +1193,9 @@ class _TabState extends State<_Tab> with RestorationMixin {
     bool showDivider =
         widget.index != widget.selected - 1 && widget.index != widget.selected;
     RxBool hover = restoreHover.value.obs;
+    if (widget.tabType == DesktopTabType.main) {
+      return _buildMsTab(isSelected, hover);
+    }
     return Ink(
       child: InkWell(
         onHover: (value) {
@@ -1166,21 +1203,16 @@ class _TabState extends State<_Tab> with RestorationMixin {
           restoreHover.value = value;
         },
         onTap: () => widget.onTap(),
+        borderRadius: MsRadius.inner,
         child: Container(
-            decoration: isSelected && widget.selectedBorderColor != null
-                ? BoxDecoration(
-                    border: Border(
-                      bottom: BorderSide(
-                        color: widget.selectedBorderColor!,
-                        width: 1,
-                      ),
-                    ),
-                  )
-                : null,
+            padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 2),
             child: Container(
-              color: isSelected
-                  ? widget.selectedTabBackgroundColor
-                  : widget.unSelectedTabBackgroundColor,
+              decoration: BoxDecoration(
+                color: isSelected
+                    ? widget.selectedTabBackgroundColor
+                    : widget.unSelectedTabBackgroundColor,
+                borderRadius: MsRadius.inner,
+              ),
               child: Row(
                 children: [
                   SizedBox(
@@ -1214,6 +1246,44 @@ class _TabState extends State<_Tab> with RestorationMixin {
     );
   }
 
+  Widget _buildMsTab(bool isSelected, RxBool hover) {
+    return Padding(
+      padding: const EdgeInsets.only(top: kMsGap, right: kMsGap),
+      child: InkWell(
+        onHover: (value) {
+          hover.value = value;
+          restoreHover.value = value;
+        },
+        onTap: () => widget.onTap(),
+        hoverColor: Colors.transparent,
+        focusColor: MsColors.of(context).hoverStrong,
+        borderRadius: MsRadius.piece,
+        child: Obx(() => MsTabShape(
+              selected: isSelected,
+              hover: hover.value,
+              child: Container(
+                constraints: const BoxConstraints(minWidth: 112),
+                padding:
+                    EdgeInsets.only(left: 16, right: widget.closable ? 8 : 16),
+                alignment: Alignment.center,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    _buildTabContent(),
+                    if (widget.closable)
+                      _CloseButton(
+                        visible: hover.value || isSelected,
+                        tabSelected: isSelected,
+                        onClose: () => widget.onClose(),
+                      ),
+                  ],
+                ),
+              ),
+            )),
+      ),
+    );
+  }
+
   @override
   String? get restorationId => "_Tab${widget.label.value}";
 
@@ -1239,6 +1309,7 @@ class _CloseButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox(
             width: _kIconSize,
+            height: _kIconSize,
             child: () {
               if (visible) {
                 return InkWell(
@@ -1246,8 +1317,8 @@ class _CloseButton extends StatelessWidget {
                   customBorder: const CircleBorder(),
                   onTap: () => onClose(),
                   child: Icon(
-                    Icons.close,
-                    size: _kIconSize,
+                    MsIcons.x,
+                    size: 14,
                     color: tabSelected
                         ? MyTheme.tabbar(context).selectedIconColor
                         : MyTheme.tabbar(context).unSelectedIconColor,
@@ -1294,8 +1365,10 @@ class _ActionIconState extends State<ActionIcon> {
       message: widget.message != null ? translate(widget.message!) : "",
       waitDuration: const Duration(seconds: 1),
       child: InkWell(
+        borderRadius:
+            widget.boxSize < kMsBarButtonSize ? MsRadius.inner : MsRadius.piece,
         hoverColor: widget.isClose
-            ? const Color.fromARGB(255, 196, 43, 28)
+            ? MsColors.of(context).dangerFill
             : MyTheme.tabbar(context).hoverColor,
         onHover: (value) => hover.value = value,
         onTap: widget.onTap,
@@ -1367,7 +1440,7 @@ class _TabDropDownButtonState extends State<_TabDropDownButton> {
         final y = details.globalPosition.dy;
         position = RelativeRect.fromLTRB(x, y, x, y);
       },
-      icon: Icons.arrow_drop_down,
+      icon: MsIcons.chevronDown,
       onTap: () {
         showMenu(
           context: context,
@@ -1421,9 +1494,11 @@ class _TabDropDownButtonState extends State<_TabDropDownButton> {
                                       setState(() => btnHover.value = true),
                                   onExit: (event) =>
                                       setState(() => btnHover.value = false),
-                                  child: Icon(Icons.close,
-                                      color:
-                                          btnHover.value ? Colors.red : null)));
+                                  child: Icon(MsIcons.x,
+                                      size: 16,
+                                      color: btnHover.value
+                                          ? MsColors.of(context).danger
+                                          : null)));
                         } else {
                           return Offstage();
                         }
@@ -1441,7 +1516,7 @@ class _TabDropDownButtonState extends State<_TabDropDownButton> {
 }
 
 bool _showTabBarBottomDivider(DesktopTabType tabType) {
-  return tabType == DesktopTabType.main || tabType == DesktopTabType.install;
+  return tabType == DesktopTabType.install;
 }
 
 class TabbarTheme extends ThemeExtension<TabbarTheme> {
@@ -1470,27 +1545,27 @@ class TabbarTheme extends ThemeExtension<TabbarTheme> {
 
   static const light = TabbarTheme(
       selectedTabIconColor: MyTheme.accent,
-      unSelectedTabIconColor: MyTheme.mutedForeground,
-      selectedTextColor: Colors.black,
-      unSelectedTextColor: Color.fromARGB(255, 112, 112, 112),
-      selectedIconColor: Color.fromARGB(255, 26, 26, 26),
-      unSelectedIconColor: Color.fromARGB(255, 96, 96, 96),
-      dividerColor: Color.fromARGB(255, 238, 238, 238),
-      hoverColor: Colors.white54,
-      closeHoverColor: Colors.white,
-      selectedTabBackgroundColor: Colors.white54);
+      unSelectedTabIconColor: Color(0xFF5A5A5A),
+      selectedTextColor: MyTheme.foreground,
+      unSelectedTextColor: Color(0xFF5A5A5A),
+      selectedIconColor: MyTheme.foreground,
+      unSelectedIconColor: Color(0xFF5A5A5A),
+      dividerColor: MyTheme.border,
+      hoverColor: Color(0x0F161616),
+      closeHoverColor: Color(0x1A161616),
+      selectedTabBackgroundColor: Colors.white);
 
   static const dark = TabbarTheme(
       selectedTabIconColor: MyTheme.accent,
-      unSelectedTabIconColor: Color(0xFF808080),
-      selectedTextColor: Colors.white,
-      unSelectedTextColor: Color.fromARGB(255, 192, 192, 192),
-      selectedIconColor: Color.fromARGB(255, 192, 192, 192),
-      unSelectedIconColor: Color.fromARGB(255, 255, 255, 255),
-      dividerColor: Color.fromARGB(255, 64, 64, 64),
-      hoverColor: Colors.black26,
-      closeHoverColor: Colors.black,
-      selectedTabBackgroundColor: Colors.black26);
+      unSelectedTabIconColor: Color(0xFFADB0B5),
+      selectedTextColor: MyTheme.darkForeground,
+      unSelectedTextColor: Color(0xFFADB0B5),
+      selectedIconColor: MyTheme.darkForeground,
+      unSelectedIconColor: Color(0xFFADB0B5),
+      dividerColor: MyTheme.darkBorder,
+      hoverColor: Color(0x0FF5F5F5),
+      closeHoverColor: Color(0x1FF5F5F5),
+      selectedTabBackgroundColor: Color(0xFF2A2C2F));
 
   @override
   ThemeExtension<TabbarTheme> copyWith({

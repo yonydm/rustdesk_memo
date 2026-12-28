@@ -19,6 +19,7 @@ import '../../common.dart';
 import '../../models/model.dart';
 import '../../models/platform_model.dart';
 import 'address_book.dart';
+import 'memosoft_design.dart';
 
 void clientClose(SessionID sessionId, FFI ffi) async {
   if (allowAskForNoteAtEndOfConnection(ffi, true)) {
@@ -413,7 +414,7 @@ Future<String> changeDirectAccessPort(
                             prefix: Text('$currentIP : '),
                             suffix: IconButton(
                                 padding: EdgeInsets.zero,
-                                icon: const Icon(Icons.clear, size: 16),
+                                icon: const Icon(MsIcons.x, size: 16),
                                 onPressed: () => controller.clear())),
                         inputFormatters: [
                           FilteringTextInputFormatter.allow(RegExp(
@@ -461,7 +462,7 @@ Future<String> changeAutoDisconnectTimeout(String old) async {
                             isCollapsed: true,
                             suffix: IconButton(
                                 padding: EdgeInsets.zero,
-                                icon: const Icon(Icons.clear, size: 16),
+                                icon: const Icon(MsIcons.x, size: 16),
                                 onPressed: () => controller.clear())),
                         inputFormatters: [
                           FilteringTextInputFormatter.allow(RegExp(
@@ -504,9 +505,9 @@ class DialogTextField extends StatelessWidget {
   final int? maxLength;
 
   static const kUsernameTitle = 'Username';
-  static const kUsernameIcon = Icon(Icons.account_circle_outlined);
+  static const kUsernameIcon = Icon(MsIcons.user, size: 16);
   static const kPasswordTitle = 'Password';
-  static const kPasswordIcon = Icon(Icons.lock_outline);
+  static const kPasswordIcon = Icon(MsIcons.lockKeyhole, size: 16);
 
   DialogTextField(
       {Key? key,
@@ -530,10 +531,12 @@ class DialogTextField extends StatelessWidget {
       children: [
         Expanded(
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              if (isDesktop) MsFieldLabel(title),
               TextField(
                 decoration: InputDecoration(
-                  labelText: title,
+                  labelText: isDesktop ? null : title,
                   hintText: hintText,
                   prefixIcon: prefixIcon,
                   suffixIcon: suffixIcon,
@@ -878,8 +881,8 @@ class _PasswordWidgetState extends State<PasswordWidget> {
       suffixIcon: IconButton(
         icon: Icon(
             // Based on passwordVisible state choose the icon
-            _passwordVisible ? Icons.visibility : Icons.visibility_off,
-            color: MyTheme.lightTheme.primaryColor),
+            _passwordVisible ? MsIcons.eye : MsIcons.eyeOff,
+            size: 16),
         onPressed: () {
           // Update the state i.e. toggle the state of passwordVisible variable
           setState(() {
@@ -1120,7 +1123,7 @@ _connectDialog(
       title: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.password_rounded, color: MyTheme.accent),
+          Icon(MsIcons.lockKeyhole, color: MyTheme.accent),
           Text(translate('Password Required')).paddingOnly(left: 10),
         ],
       ),
@@ -1134,13 +1137,13 @@ _connectDialog(
       actions: [
         dialogButton(
           'Cancel',
-          icon: Icon(Icons.close_rounded),
+          icon: Icon(MsIcons.x),
           onPressed: cancel,
           isOutline: true,
         ),
         dialogButton(
           'OK',
-          icon: Icon(Icons.done_rounded),
+          icon: Icon(MsIcons.check),
           onPressed: submit,
         ),
       ],
@@ -1161,7 +1164,7 @@ void showWaitUacDialog(
             actions: [
               dialogButton(
                 'OK',
-                icon: Icon(Icons.done_rounded),
+                icon: Icon(MsIcons.check),
                 onPressed: close,
               ),
             ],
@@ -1245,14 +1248,13 @@ void showRequestElevationDialog(
     padding: EdgeInsets.fromLTRB(10, 8, 8, 8),
     decoration: BoxDecoration(
       color: MyTheme.currentThemeMode() == ThemeMode.dark
-          ? Color.fromARGB(135, 87, 87, 90)
-          : Colors.grey[100],
-      borderRadius: BorderRadius.zero,
-      border: Border.all(color: Colors.grey),
+          ? MsColors.dark.band
+          : MsColors.light.band,
+      borderRadius: MsRadius.piece,
     ),
     child: Row(
       children: [
-        Icon(Icons.info_outline_rounded, size: 20).marginOnly(right: 10),
+        Icon(MsIcons.info, size: 20).marginOnly(right: 10),
         Expanded(
           child: Text(
             translate('still_click_uac_tip'),
@@ -1323,13 +1325,13 @@ void showRequestElevationDialog(
       actions: [
         dialogButton(
           'Cancel',
-          icon: Icon(Icons.close_rounded),
+          icon: Icon(MsIcons.x),
           onPressed: close,
           isOutline: true,
         ),
         dialogButton(
           'OK',
-          icon: Icon(Icons.done_rounded),
+          icon: Icon(MsIcons.check),
           onPressed: submit,
         )
       ],
@@ -1417,7 +1419,8 @@ void showRestartRemoteDevice(PeerInfo pi, String id, SessionID sessionId,
   final res = await dialogManager
       .show<bool>((setState, close, context) => CustomAlertDialog(
             title: Row(children: [
-              Icon(Icons.warning_rounded, color: Colors.redAccent, size: 28),
+              Icon(MsIcons.triangleAlert,
+                  color: MsColors.of(context).danger, size: 28),
               Flexible(
                   child: Text(translate("Restart remote device"))
                       .paddingOnly(left: 10)),
@@ -1427,13 +1430,13 @@ void showRestartRemoteDevice(PeerInfo pi, String id, SessionID sessionId,
             actions: [
               dialogButton(
                 "Cancel",
-                icon: Icon(Icons.close_rounded),
+                icon: Icon(MsIcons.x),
                 onPressed: close,
                 isOutline: true,
               ),
               dialogButton(
                 "OK",
-                icon: Icon(Icons.done_rounded),
+                icon: Icon(MsIcons.check),
                 onPressed: () => close(true),
               ),
             ],
@@ -1482,7 +1485,7 @@ showSetOSPassword(
       title: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.password_rounded, color: MyTheme.accent),
+          Icon(MsIcons.lockKeyhole, color: MyTheme.accent),
           Text(translate('OS Password')).paddingOnly(left: 10),
         ],
       ),
@@ -1508,13 +1511,13 @@ showSetOSPassword(
       actions: [
         dialogButton(
           "Cancel",
-          icon: Icon(Icons.close_rounded),
+          icon: Icon(MsIcons.x),
           onPressed: closeWithCallback,
           isOutline: true,
         ),
         dialogButton(
           "OK",
-          icon: Icon(Icons.done_rounded),
+          icon: Icon(MsIcons.check),
           onPressed: submit,
         ),
       ],
@@ -1558,7 +1561,7 @@ Widget buildNoteTextField({
     decoration: InputDecoration(
       hintText: translate('input note here'),
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.zero,
+        borderRadius: MsRadius.piece,
       ),
       contentPadding: EdgeInsets.all(12),
     ),
@@ -1954,13 +1957,13 @@ List<Widget> _trackpadSpeedDialogActions({
   return [
     dialogButton(
       'Cancel',
-      icon: Icon(Icons.close_rounded),
+      icon: Icon(MsIcons.x),
       onPressed: isSubmitting ? null : close,
       isOutline: true,
     ),
     dialogButton(
       'OK',
-      icon: Icon(Icons.done_rounded),
+      icon: Icon(MsIcons.check),
       onPressed: isSubmitting ? null : submit,
     ),
   ];
@@ -2030,8 +2033,8 @@ void deleteConfirmDialog(Function onSubmit, String title) async {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Icon(
-              Icons.delete_rounded,
-              color: Colors.red,
+              MsIcons.trash,
+              color: MsColors.light.danger,
             ),
             Expanded(
               child: Text(title, overflow: TextOverflow.ellipsis).paddingOnly(
@@ -2044,13 +2047,13 @@ void deleteConfirmDialog(Function onSubmit, String title) async {
         actions: [
           dialogButton(
             "Cancel",
-            icon: Icon(Icons.close_rounded),
+            icon: Icon(MsIcons.x),
             onPressed: close,
             isOutline: true,
           ),
           dialogButton(
             "OK",
-            icon: Icon(Icons.done_rounded),
+            icon: Icon(MsIcons.check),
             onPressed: submit,
           ),
         ],
@@ -2186,7 +2189,7 @@ void renameDialog(
       title: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.edit_rounded, color: MyTheme.accent),
+          Icon(MsIcons.pencil, color: MyTheme.accent),
           Text(translate('Rename')).paddingOnly(left: 10),
         ],
       ),
@@ -2212,13 +2215,13 @@ void renameDialog(
       actions: [
         dialogButton(
           "Cancel",
-          icon: Icon(Icons.close_rounded),
+          icon: Icon(MsIcons.x),
           onPressed: cancel,
           isOutline: true,
         ),
         dialogButton(
           "OK",
-          icon: Icon(Icons.done_rounded),
+          icon: Icon(MsIcons.check),
           onPressed: submit,
         ),
       ],
@@ -2273,7 +2276,8 @@ void changeBot({Function()? callback}) async {
               .marginOnly(bottom: 12),
           Row(children: [Expanded(child: codeField)]),
           if (errorText != '')
-            Text(errorText, style: TextStyle(color: Colors.red))
+            Text(errorText,
+                    style: TextStyle(color: MsColors.of(context).danger))
                 .marginOnly(top: 12),
         ],
       ),
@@ -2571,13 +2575,13 @@ void addPeersToAbDialog(
       actions: [
         dialogButton(
           "Cancel",
-          icon: Icon(Icons.close_rounded),
+          icon: Icon(MsIcons.x),
           onPressed: cancel,
           isOutline: true,
         ),
         dialogButton(
           "OK",
-          icon: Icon(Icons.done_rounded),
+          icon: Icon(MsIcons.check),
           onPressed: submit,
         ),
       ],
@@ -2615,7 +2619,7 @@ void setSharedAbPasswordDialog(String abName, Peer peer) {
       title: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.key, color: MyTheme.accent),
+          Icon(MsIcons.keyRound, color: MyTheme.accent),
           Text(translate(peer.password.isEmpty
                   ? 'Set shared password'
                   : 'Change Password'))
@@ -2629,8 +2633,7 @@ void setSharedAbPasswordDialog(String abName, Peer peer) {
               obscureText: !passwordVisible,
               decoration: InputDecoration(
                 suffixIcon: IconButton(
-                  icon: Icon(
-                      passwordVisible ? Icons.visibility : Icons.visibility_off,
+                  icon: Icon(passwordVisible ? MsIcons.eye : MsIcons.eyeOff,
                       color: MyTheme.lightTheme.primaryColor),
                   onPressed: () {
                     setState(() {
@@ -2642,7 +2645,8 @@ void setSharedAbPasswordDialog(String abName, Peer peer) {
             ).workaroundFreezeLinuxMint(),
             if (!gFFI.abModel.current.isPersonal())
               Row(children: [
-                Icon(Icons.info, color: Colors.amber).marginOnly(right: 4),
+                Icon(MsIcons.info, color: MsColors.of(context).warning)
+                    .marginOnly(right: 4),
                 Text(
                   translate('share_warning_tip'),
                   style: TextStyle(fontSize: 12),
@@ -2654,21 +2658,22 @@ void setSharedAbPasswordDialog(String abName, Peer peer) {
       actions: [
         dialogButton(
           "Cancel",
-          icon: Icon(Icons.close_rounded),
+          icon: Icon(MsIcons.x),
           onPressed: cancel,
           isOutline: true,
         ),
         if (peer.password.isNotEmpty)
           dialogButton(
             "Remove",
-            icon: Icon(Icons.delete_outline_rounded),
+            icon: Icon(MsIcons.trash),
             onPressed: () => change(''),
             buttonStyle: ButtonStyle(
-                backgroundColor: MaterialStatePropertyAll(Colors.red)),
+                backgroundColor:
+                    MaterialStatePropertyAll(MsColors.light.dangerFill)),
           ),
         Obx(() => dialogButton(
               "OK",
-              icon: Icon(Icons.done_rounded),
+              icon: Icon(MsIcons.check),
               onPressed:
                   isInputEmpty.value ? null : () => change(controller.text),
             )),
@@ -2816,7 +2821,8 @@ void confrimDeleteTrustedDevicesDialog(
         trustedDevices.clear();
         selectedDevices.clear();
       } else {
-        final json = jsonEncode(selectedDevices.map((e) => e.toList()).toList());
+        final json =
+            jsonEncode(selectedDevices.map((e) => e.toList()).toList());
         await bind.mainRemoveTrustedDevices(json: json);
         trustedDevices.removeWhere((element) {
           return selectedDevices.contains(element.recordId);
@@ -3016,7 +3022,7 @@ Widget trustedDevicesTable(
                 Text(device.daysRemaining()),
                 if (device.expiresAt != 0)
                   IconButton(
-                    icon: Icon(Icons.refresh),
+                    icon: Icon(MsIcons.refresh),
                     tooltip: translate('Renew trust'),
                     onPressed: () =>
                         renewTrustedDevice(device, devices, selectedDevices),

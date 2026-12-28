@@ -1,6 +1,7 @@
 import 'package:dash_chat_2/dash_chat_2.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hbb/common.dart';
+import 'package:flutter_hbb/common/widgets/memosoft_design.dart';
 import 'package:flutter_hbb/models/chat_model.dart';
 import 'package:get/get.dart';
 import 'package:provider/provider.dart';
@@ -31,7 +32,7 @@ class ChatPage extends StatelessWidget implements PageShape {
     PopupMenuButton<MessageKey>(
         tooltip: "",
         icon: unreadTopRightBuilder(gFFI.chatModel.mobileUnreadSum,
-            icon: Icon(Icons.group)),
+            icon: Icon(MsIcons.users)),
         itemBuilder: (context) {
           // only mobile need [appBarActions], just bind gFFI.chatModel
           final chatModel = gFFI.chatModel;
@@ -45,10 +46,7 @@ class ChatPage extends StatelessWidget implements PageShape {
             return PopupMenuItem<MessageKey>(
               child: Row(
                 children: [
-                  Icon(
-                          key.isOut
-                              ? Icons.call_made_rounded
-                              : Icons.call_received_rounded,
+                  Icon(key.isOut ? MsIcons.arrowUpRight : MsIcons.arrowDownLeft,
                           color: MyTheme.accent)
                       .marginOnly(right: 6),
                   Text("${user.firstName}   ${user.id}"),
@@ -114,20 +112,19 @@ class ChatPage extends StatelessWidget implements PageShape {
                         hintText: translate('Write a message'),
                         filled: true,
                         fillColor: Theme.of(context).colorScheme.background,
-                        contentPadding: EdgeInsets.all(10),
+                        contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 12, vertical: 14),
                         border: OutlineInputBorder(
-                          borderRadius: BorderRadius.zero,
-                          borderSide: const BorderSide(
-                            width: 1,
-                            style: BorderStyle.solid,
-                          ),
+                          borderRadius: MsRadius.piece,
+                          borderSide:
+                              BorderSide(color: MsColors.of(context).line),
                         ),
                       ),
                       sendButtonBuilder: (send) => defaultSendButton(
                         padding:
                             EdgeInsets.symmetric(horizontal: 6, vertical: 0),
                         color: MyTheme.accent,
-                        icon: Icons.send_rounded,
+                        icon: MsIcons.send,
                       )(chatModel.isConnManager
                           ? () => chatModel.checkSend(send)
                           : send),
@@ -145,12 +142,17 @@ class ChatPage extends StatelessWidget implements PageShape {
                               : CrossAxisAlignment.start,
                           children: <Widget>[
                             Text(message.text,
-                                style: TextStyle(color: Colors.white)),
+                                style: TextStyle(
+                                    color: isOwnMessage
+                                        ? Colors.white
+                                        : MsColors.of(context).ink)),
                             Text(
                               "${message.createdAt.hour}:${message.createdAt.minute.toString().padLeft(2, '0')}",
                               style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 8,
+                                color: isOwnMessage
+                                    ? Colors.white
+                                    : MsColors.of(context).muted,
+                                fontSize: 10,
                               ),
                             ).marginOnly(top: 3),
                           ],
@@ -160,12 +162,13 @@ class ChatPage extends StatelessWidget implements PageShape {
                           (message, previousMessage, nextMessage) {
                         final isOwnMessage = message.user.id.isBlank!;
                         return defaultMessageDecoration(
-                          color:
-                              isOwnMessage ? MyTheme.accent : Colors.blueGrey,
-                          borderTopLeft: 8,
-                          borderTopRight: 8,
-                          borderBottomRight: isOwnMessage ? 2 : 8,
-                          borderBottomLeft: isOwnMessage ? 8 : 2,
+                          color: isOwnMessage
+                              ? MyTheme.accent
+                              : MsColors.of(context).band,
+                          borderTopLeft: 12,
+                          borderTopRight: 12,
+                          borderBottomRight: isOwnMessage ? 2 : 12,
+                          borderBottomLeft: isOwnMessage ? 12 : 2,
                         );
                       },
                     ),

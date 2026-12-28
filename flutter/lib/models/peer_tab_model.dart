@@ -8,6 +8,7 @@ import 'package:flutter_hbb/models/platform_model.dart';
 import 'package:get/get.dart';
 
 import '../common.dart';
+import '../common/widgets/memosoft_design.dart';
 import 'model.dart';
 
 enum PeerTabIndex {
@@ -31,11 +32,11 @@ class PeerTabModel with ChangeNotifier {
     'Accessible devices',
   ];
   static const List<IconData> icons = [
-    Icons.access_time_filled,
-    Icons.star,
-    Icons.explore,
-    IconFont.addressBook,
-    IconFont.deviceGroupFill,
+    MsIcons.history,
+    MsIcons.star,
+    MsIcons.radar,
+    MsIcons.bookUser,
+    MsIcons.users,
   ];
   List<bool> isEnabled = List.from([
     true,
@@ -135,7 +136,7 @@ class PeerTabModel with ChangeNotifier {
     if (index >= 0 && index < icons.length) {
       return icons[index];
     }
-    return Icons.help;
+    return MsIcons.circleHelp;
   }
 
   setMultiSelectionMode(bool mode) {

@@ -1,5 +1,6 @@
 import 'package:auto_size_text/auto_size_text.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_hbb/common/widgets/memosoft_design.dart';
 import 'package:get/get.dart';
 
 import '../../common.dart';
@@ -44,6 +45,7 @@ class _ButtonState extends State<Button> {
           onTapCancel: () => pressed.value = false,
           onHover: (value) => hover.value = value,
           onTap: widget.onTap,
+          borderRadius: MsRadius.piece,
           child: ConstrainedBox(
               constraints: BoxConstraints(
                 minWidth: widget.minWidth ?? 70.0,
@@ -66,7 +68,7 @@ class _ButtonState extends State<Button> {
                                 ? widget.borderColor ?? MyTheme.border
                                 : MyTheme.button),
                   ),
-                  borderRadius: BorderRadius.zero,
+                  borderRadius: MsRadius.piece,
                 ),
                 child: Text(
                   translate(
@@ -126,6 +128,7 @@ class _FixedWidthButtonState extends State<FixedWidthButton> {
           onTapCancel: () => pressed.value = false,
           onHover: (value) => hover.value = value,
           onTap: widget.onTap,
+          borderRadius: MsRadius.piece,
           child: Container(
             width: widget.width,
             padding: EdgeInsets.all(widget.padding ?? 4.5),
@@ -143,7 +146,7 @@ class _FixedWidthButtonState extends State<FixedWidthButton> {
                             ? widget.borderColor ?? MyTheme.border
                             : MyTheme.button),
               ),
-              borderRadius: BorderRadius.zero,
+              borderRadius: MsRadius.piece,
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,

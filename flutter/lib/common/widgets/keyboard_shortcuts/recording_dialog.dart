@@ -13,6 +13,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_hbb/common/widgets/memosoft_design.dart';
 
 import '../../../common.dart';
 import 'shortcut_utils.dart';
@@ -308,13 +309,13 @@ class _RecordingDialogState extends State<_RecordingDialog> {
       // is still captured.
       statusLine = Row(
         children: [
-          const Icon(Icons.close, size: 16, color: Colors.red),
+          Icon(MsIcons.x, size: 16, color: MsColors.of(context).danger),
           const SizedBox(width: 6),
           Flexible(
             child: Text(
               translate('shortcut-key-not-supported')
                   .replaceAll('{}', _unsupportedKey!),
-              style: const TextStyle(color: Colors.red),
+              style: TextStyle(color: MsColors.of(context).danger),
             ),
           ),
         ],
@@ -327,13 +328,13 @@ class _RecordingDialogState extends State<_RecordingDialog> {
     } else if (!_hasRequiredPrefix) {
       statusLine = Row(
         children: [
-          Icon(Icons.close, size: 16, color: Colors.red),
+          Icon(MsIcons.x, size: 16, color: MsColors.of(context).danger),
           const SizedBox(width: 6),
           Flexible(
             child: Text(
               translate('shortcut-must-include-modifiers')
                   .replaceAll('{}', _formatPrefix()),
-              style: const TextStyle(color: Colors.red),
+              style: TextStyle(color: MsColors.of(context).danger),
             ),
           ),
         ],
@@ -342,13 +343,13 @@ class _RecordingDialogState extends State<_RecordingDialog> {
       final otherLabel = widget.actionLabelLookup(conflictId);
       statusLine = Row(
         children: [
-          Icon(Icons.warning_amber_outlined,
-              size: 16, color: Colors.orange.shade700),
+          Icon(MsIcons.triangleAlert,
+              size: 16, color: MsColors.of(context).warning),
           const SizedBox(width: 6),
           Flexible(
             child: Text(
               '${translate('shortcut-already-bound-to')} "$otherLabel"',
-              style: TextStyle(color: Colors.orange.shade700),
+              style: TextStyle(color: MsColors.of(context).warning),
             ),
           ),
         ],
@@ -356,9 +357,9 @@ class _RecordingDialogState extends State<_RecordingDialog> {
     } else {
       statusLine = Row(
         children: [
-          const Icon(Icons.check, size: 16, color: Colors.green),
+          Icon(MsIcons.check, size: 16, color: MsColors.of(context).success),
           const SizedBox(width: 6),
-          Text(translate('Valid'), style: const TextStyle(color: Colors.green)),
+          Text(translate('Valid'), style: TextStyle(color: MsColors.of(context).success)),
         ],
       );
     }
@@ -388,7 +389,7 @@ class _RecordingDialogState extends State<_RecordingDialog> {
                     const EdgeInsets.symmetric(vertical: 18, horizontal: 12),
                 decoration: BoxDecoration(
                   border: Border.all(color: Theme.of(context).dividerColor),
-                  borderRadius: BorderRadius.zero,
+                  borderRadius: MsRadius.piece,
                 ),
                 child: Text(
                   _formatCombo(),

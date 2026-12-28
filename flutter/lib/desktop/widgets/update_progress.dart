@@ -296,8 +296,8 @@ class UpdateProgressState extends State<UpdateProgress> {
     return LinearProgressIndicator(
       value: getValue(),
       minHeight: 20,
-      borderRadius: BorderRadius.zero,
-      backgroundColor: Colors.grey[300],
+      borderRadius: BorderRadius.circular(8),
+      backgroundColor: MyTheme.border,
       valueColor: const AlwaysStoppedAnimation<Color>(MyTheme.accent),
     );
   }

@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hbb/common.dart';
+import 'package:flutter_hbb/common/widgets/memosoft_design.dart';
 import 'package:flutter_hbb/desktop/widgets/menu_button.dart';
 
 // Examples can assume:
@@ -25,7 +26,7 @@ const double _kMenuDividerHeight = 16.0;
 const double _kMenuMinWidth = 2.0 * _kMenuWidthStep;
 const double _kMenuMaxWidth = double.infinity;
 // const double _kMenuVerticalPadding = 8.0;
-const double _kMenuVerticalPadding = 8.0;
+const double _kMenuVerticalPadding = 4.0;
 const double _kMenuWidthStep = 0.0;
 //const double _kMenuScreenPadding = 8.0;
 const double _kMenuScreenPadding = 0.0;
@@ -394,7 +395,8 @@ class PopupMenuItemState<T, W extends PopupMenuItem<T>> extends State<W> {
           focusNode: focusNode,
           onPressed: widget.enabled ? handleTap : null,
           style: ButtonStyle(
-            shape: const MaterialStatePropertyAll(RoundedRectangleBorder()),
+            shape: const MaterialStatePropertyAll(
+                RoundedRectangleBorder(borderRadius: MsRadius.piece)),
             overlayColor: MaterialStateProperty.resolveWith((states) {
               final color = theme.colorScheme.onSurface;
               if (states.contains(MaterialState.pressed)) {
@@ -414,7 +416,8 @@ class PopupMenuItemState<T, W extends PopupMenuItem<T>> extends State<W> {
               // Inner buttons keep their layout and callbacks; the row paints feedback.
               style: (TextButtonTheme.of(context).style ?? const ButtonStyle())
                   .copyWith(
-                overlayColor: const MaterialStatePropertyAll(Colors.transparent),
+                overlayColor:
+                    const MaterialStatePropertyAll(Colors.transparent),
                 splashFactory: NoSplash.splashFactory,
               ),
             ),
@@ -569,7 +572,7 @@ class _CheckedPopupMenuItemState<T>
       enabled: widget.enabled,
       leading: FadeTransition(
         opacity: _opacity,
-        child: Icon(_controller.isDismissed ? null : Icons.done),
+        child: Icon(_controller.isDismissed ? null : MsIcons.check),
       ),
       title: widget.child,
     );
@@ -644,9 +647,7 @@ class _PopupMenu<T> extends StatelessWidget {
           explicitChildNodes: true,
           label: semanticLabel,
           child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(
-              vertical: _kMenuVerticalPadding,
-            ),
+            padding: const EdgeInsets.all(_kMenuVerticalPadding),
             controller: ScrollController(),
             child: ListBody(children: children),
           ),
@@ -664,6 +665,7 @@ class _PopupMenu<T> extends StatelessWidget {
             color: route.color ?? popupMenuTheme.color,
             type: MaterialType.card,
             elevation: route.elevation ?? popupMenuTheme.elevation ?? 8.0,
+            shadowColor: popupMenuTheme.shadowColor,
             child: Align(
               alignment: AlignmentDirectional.topEnd,
               widthFactor: width.evaluate(route.animation!),
@@ -867,14 +869,14 @@ class PopupMenuOverlay<T> extends StatelessWidget {
             color: theme.color,
             type: MaterialType.card,
             elevation: theme.elevation ?? 8.0,
+            shadowColor: theme.shadowColor,
             child: ConstrainedBox(
               constraints: const BoxConstraints(
                   minWidth: _kMenuMinWidth, maxWidth: _kMenuMaxWidth),
               child: IntrinsicWidth(
                 stepWidth: _kMenuWidthStep,
                 child: SingleChildScrollView(
-                  padding: const EdgeInsets.symmetric(
-                      vertical: _kMenuVerticalPadding),
+                  padding: const EdgeInsets.all(_kMenuVerticalPadding),
                   child: ListBody(children: items),
                 ),
               ),
@@ -1037,9 +1039,7 @@ class PopupMenu<T> extends StatelessWidget {
           explicitChildNodes: true,
           label: semanticLabel,
           child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(
-              vertical: _kMenuVerticalPadding,
-            ),
+            padding: const EdgeInsets.all(_kMenuVerticalPadding),
             controller: ScrollController(),
             child: ListBody(children: children),
           ),
@@ -1053,6 +1053,7 @@ class PopupMenu<T> extends StatelessWidget {
       color: popupMenuTheme.color,
       type: MaterialType.card,
       elevation: popupMenuTheme.elevation ?? 8.0,
+      shadowColor: popupMenuTheme.shadowColor,
       child: child,
     );
   }

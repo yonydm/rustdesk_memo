@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_hbb/common.dart' show MyTheme;
+import 'package:flutter_hbb/common/widgets/memosoft_design.dart';
 import 'package:flutter_hbb/desktop/widgets/popup_menu.dart';
 
 import 'request_approval_menu_test.dart' as menu;
@@ -282,7 +283,7 @@ void main() {
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       await tester.pumpAndSettle();
       expect(changes, ['two']);
-      expect(find.descendant(of: buttons.last, matching: find.byIcon(Icons.check)),
+      expect(find.descendant(of: buttons.last, matching: find.byIcon(MsIcons.check)),
           findsOneWidget);
       await tester.sendKeyEvent(LogicalKeyboardKey.escape);
       await tester.pumpAndSettle();

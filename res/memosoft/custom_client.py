@@ -23,7 +23,7 @@ INCOMING_ONLY = {
     "disable-settings": "Y",
 }
 
-# The Memosoft design system is light-only.
+# Always light. The dark palette is ready too (flutter/lib/common/widgets/memosoft_design.dart).
 LIGHT_THEME = {"theme": "light"}
 
 # Login of the technicians (D:/dev/API, src/modules/remoto). The client appends /api/...

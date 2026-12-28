@@ -643,7 +643,7 @@ class FfiModel with ChangeNotifier {
                                         : MyTheme.button.withOpacity(0.5))
                                     : Theme.of(context).cardColor,
                                 borderRadius: BorderRadius.all(
-                                  Radius.zero,
+                                  Radius.circular(12),
                                 ),
                               ),
                               key: ValueKey(printerNames[index]),

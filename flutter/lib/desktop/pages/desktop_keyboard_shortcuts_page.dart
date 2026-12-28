@@ -18,6 +18,7 @@
 // mobile shell at `mobile/pages/mobile_keyboard_shortcuts_page.dart`.
 
 import 'package:flutter/material.dart';
+import 'package:flutter_hbb/common/widgets/memosoft_design.dart';
 import 'package:get/get.dart';
 
 import '../../common.dart';
@@ -47,7 +48,7 @@ class _DesktopKeyboardShortcutsPageState
             style: TextButton.styleFrom(foregroundColor: foregroundColor),
             onPressed: () =>
                 _bodyKey.currentState?.resetToDefaultsWithConfirm(),
-            icon: const Icon(Icons.restore),
+            icon: const Icon(MsIcons.rotateCcw),
             label: Text(translate('Reset to defaults')),
           ).marginOnly(right: 12),
         ],
