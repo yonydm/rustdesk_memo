@@ -19,6 +19,35 @@ int getWindowsTargetBuildNumber_() {
   return buildNumber;
 }
 
+/// Color of the border that Windows 11 draws around the windows of this process, instead of the
+/// accent color of the user. Earlier versions reject the attributes, which is harmless.
+void setWindowsBorderColor_(int red, int green, int blue) {
+  final color = calloc<Uint32>()..value = blue << 16 | green << 8 | red;
+  final owner = calloc<Uint32>();
+  final pid = win32.GetCurrentProcessId();
+  for (final name in ['FLUTTER_RUNNER_WIN32_WINDOW', 'RustdeskMultiWindow']) {
+    final className = name.toNativeUtf16();
+    var window = win32.FindWindowEx(0, 0, className, nullptr);
+    while (window != 0) {
+      win32.GetWindowThreadProcessId(window, owner);
+      if (owner.value == pid) {
+        // The caption too: 1 px of it is left at the top when the title bar is hidden
+        for (final attribute in [
+          win32.DWMWINDOWATTRIBUTE.DWMWA_BORDER_COLOR,
+          win32.DWMWINDOWATTRIBUTE.DWMWA_CAPTION_COLOR
+        ]) {
+          win32.DwmSetWindowAttribute(
+              window, attribute, color, sizeOf<Uint32>());
+        }
+      }
+      window = win32.FindWindowEx(0, window, className, nullptr);
+    }
+    calloc.free(className);
+  }
+  calloc.free(owner);
+  calloc.free(color);
+}
+
 /// Get Windows OS version pointer
 ///
 /// [Note]

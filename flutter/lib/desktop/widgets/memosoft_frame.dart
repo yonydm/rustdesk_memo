@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_hbb/common.dart';
 import 'package:flutter_hbb/common/widgets/memosoft_design.dart';
+import 'package:flutter_hbb/native/win32.dart'
+    if (dart.library.html) 'package:flutter_hbb/web/win32.dart';
 
 // Memosoft: the frame (title bar, side bar, footer and right strip) is one piece of color and
 // the center, the only part that changes, sits inside it. What is active joins the center.
@@ -16,9 +18,19 @@ const double kMsGap = 12;
 /// Where the tabs start: past the side bar, clear of the rounded corner of the center.
 const double kMsTabsStart = kMsSideWidth + 28;
 
+Color? _windowBorder;
+
+/// Gives the border of the window the color of the theme.
+void msPaintWindowBorder(BuildContext context) {
+  final color = MsColors.of(context).line;
+  if (!isWindows || color == _windowBorder) return;
+  _windowBorder = color;
+  setWindowsBorderColor_(color.red, color.green, color.blue);
+}
+
 const _kJoinRadius = Radius.circular(12);
 
-/// Logo in the title bar, centered above the side bar. When there are no tabs after it and the
+/// Logo in the title bar, as wide as the content of the side bar below it. When there are no tabs after it and the
 /// window is narrow (incoming-only build) it goes to the left end and shrinks.
 class MsBarLogo extends StatelessWidget {
   const MsBarLogo({Key? key}) : super(key: key);
@@ -27,19 +39,32 @@ class MsBarLogo extends StatelessWidget {
   Widget build(BuildContext context) {
     final narrow = MediaQuery.of(context).size.width < kMsTabsStart * 2;
     // loadLogo() brings a margin of 12 at the top and the sides
-    final logo = Padding(
-      padding: EdgeInsets.only(
-          left: narrow ? 14 : 0,
-          right: narrow ? 0 : kMsTabsStart - kMsSideWidth,
-          bottom: 12),
+    if (narrow) {
+      return Flexible(
+        flex: 100,
+        child: Padding(
+          padding: const EdgeInsets.only(left: 14, bottom: 12),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: SizedBox(height: 32, child: loadLogo()),
+          ),
+        ),
+      );
+    }
+    return SizedBox(
+      width: kMsTabsStart,
       child: Align(
-        alignment: narrow ? Alignment.centerLeft : Alignment.center,
-        child: SizedBox(height: narrow ? 32 : 44, child: loadLogo()),
+        alignment: Alignment.centerLeft,
+        child: Padding(
+          padding: const EdgeInsets.only(left: 12),
+          // Half of that top margin, to center it in the bar
+          child: Transform.translate(
+            offset: const Offset(0, -6),
+            child: SizedBox(width: kMsSideWidth - 24, child: loadLogo()),
+          ),
+        ),
       ),
     );
-    return narrow
-        ? Flexible(flex: 100, child: logo)
-        : SizedBox(width: kMsTabsStart, child: logo);
   }
 }
 
