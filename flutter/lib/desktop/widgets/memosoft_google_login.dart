@@ -29,11 +29,16 @@ class MsGoogleLogin {
   MsGoogleLogin(this.curOP);
 
   Future<void> load() async {
-    try {
-      final options = await UserModel.queryOidcLoginOptions();
-      available.value = options.any((e) => e['name'] == _kGoogle);
-    } catch (e) {
-      debugPrint('Failed to query the login options: $e');
+    // The computer may have no network yet when the program starts
+    while (!_disposed) {
+      try {
+        final options = await UserModel.queryOidcLoginOptions();
+        available.value = options.any((e) => e['name'] == _kGoogle);
+        return;
+      } catch (e) {
+        debugPrint('Failed to query the login options: $e');
+      }
+      await Future.delayed(const Duration(seconds: 5));
     }
   }
 
