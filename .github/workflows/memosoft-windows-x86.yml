@@ -10,7 +10,7 @@ on:
 env:
   LLVM_VERSION: "15.0.6"
   VCPKG_COMMIT_ID: "9e593bb18ea69cc5095e012465dcd675a822ed0d"
-  VERSION: "1.5.3"
+  VERSION: "1.5.5"
   TARGET: i686-pc-windows-msvc
   VCPKG_TRIPLET: x86-windows-static
 
