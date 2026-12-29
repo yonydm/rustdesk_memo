@@ -846,5 +846,7 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
         ("ms_google_canceled_tip", ""),
         ("ms_google_timeout_tip", ""),
         ("ms_google_waiting_tip", ""),
+        ("ms_online", ""),
+        ("ms_offline", ""),
     ].iter().cloned().collect();
 }

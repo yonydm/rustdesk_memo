@@ -29,6 +29,7 @@ import '../widgets/memosoft_account_tile.dart';
 import '../widgets/memosoft_frame.dart';
 import '../widgets/memosoft_incoming_home.dart';
 import '../widgets/memosoft_login_pane.dart';
+import '../widgets/memosoft_status.dart';
 
 class DesktopHomePage extends StatefulWidget {
   const DesktopHomePage({Key? key}) : super(key: key);
@@ -88,7 +89,10 @@ class _DesktopHomePageState extends State<DesktopHomePage>
           ? const MsIncomingTip()
           : isOutgoingOnly
               ? const MsIncomingTip(title: '', tip: 'outgoing_only_desk_tip')
-              : const MsIncomingTip(title: 'Your Desktop', tip: 'desk_tip'),
+              : const MsIncomingTip(
+                  title: 'Your Desktop',
+                  tip: 'desk_tip',
+                  trailing: OnlineStatusWidget()),
       if (!isOutgoingOnly) const MsIncomingIdBoard(),
       if (!isOutgoingOnly) const MsIncomingPasswordBoard(),
       FutureBuilder<Widget>(
@@ -153,9 +157,9 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Expanded(child: content),
+                    if (!isOutgoingOnly) const MsStatusCard(),
                     // Memosoft: usuario con la sesión iniciada
                     const MsAccountTile(),
-                    if (!isOutgoingOnly) OnlineStatusWidget(),
                   ],
                 ),
               ),

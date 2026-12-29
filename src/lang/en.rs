@@ -308,5 +308,7 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
         ("ms_google_canceled_tip", "You canceled the Google login."),
         ("ms_google_timeout_tip", "The Google login took too long. Try again."),
         ("ms_google_waiting_tip", "Choose your account in the browser."),
+        ("ms_online", "Online"),
+        ("ms_offline", "Offline"),
     ].iter().cloned().collect();
 }

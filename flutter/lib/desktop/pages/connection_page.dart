@@ -12,6 +12,7 @@ import 'package:url_launcher/url_launcher_string.dart';
 import 'package:window_manager/window_manager.dart';
 import 'package:flutter_hbb/models/peer_model.dart';
 
+import 'package:flutter_hbb/desktop/widgets/memosoft_status.dart';
 import '../../common.dart';
 import '../../common/formatter/id_formatter.dart';
 import '../../common/widgets/memosoft_design.dart';
@@ -37,6 +38,7 @@ class _OnlineStatusWidgetState extends State<OnlineStatusWidget> {
   Timer? _updateTimer;
 
   double get em => 12.0;
+  double? get height => bind.isIncomingOnly() ? null : em * 3;
 
   void onUsePublicServerGuide() {
     const url = "https://rustdesk.com/pricing";
@@ -64,6 +66,8 @@ class _OnlineStatusWidgetState extends State<OnlineStatusWidget> {
   @override
   Widget build(BuildContext context) {
     final isIncomingOnly = bind.isIncomingOnly();
+    // Memosoft: in the full client it is a label next to the title of the side bar
+    if (!isIncomingOnly) return const MsStatusLabel();
     startServiceWidget() => Offstage(
           offstage: !_svcStopped.value,
           child: InkWell(
@@ -73,7 +77,7 @@ class _OnlineStatusWidgetState extends State<OnlineStatusWidget> {
                   child: Text(translate("Start service"),
                       style: TextStyle(
                           decoration: TextDecoration.underline, fontSize: em)))
-              .marginOnly(left: isIncomingOnly ? em : 16),
+              .marginOnly(left: em),
         );
 
     setupServerWidget() => Flexible(
@@ -84,6 +88,7 @@ class _OnlineStatusWidgetState extends State<OnlineStatusWidget> {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
+                Text(', ', style: TextStyle(fontSize: em)),
                 Flexible(
                   child: InkWell(
                     onTap: onUsePublicServerGuide,
@@ -108,9 +113,7 @@ class _OnlineStatusWidgetState extends State<OnlineStatusWidget> {
 
     final colors = MsColors.of(context);
     basicWidget() => Row(
-          mainAxisAlignment: isIncomingOnly
-              ? MainAxisAlignment.center
-              : MainAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.center,
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             Container(
@@ -127,26 +130,26 @@ class _OnlineStatusWidgetState extends State<OnlineStatusWidget> {
               ),
             ).marginOnly(right: 8),
             Flexible(child: _buildConnStatusMsg()),
+            // stop
+            if (!isIncomingOnly) startServiceWidget(),
+            // ready && public
+            // No need to show the guide if is custom client.
+            if (!isIncomingOnly) setupServerWidget(),
           ],
         );
 
     return Container(
-      // Memosoft: at the bottom of the side bar, the links go under the status
-      child: Obx(() => Column(
-            crossAxisAlignment: isIncomingOnly
-                ? CrossAxisAlignment.center
-                : CrossAxisAlignment.start,
-            children: [
-              basicWidget(),
-              startServiceWidget().marginOnly(top: 2.0),
-              // ready && public
-              // No need to show the guide if is custom client.
-              if (!isIncomingOnly)
-                Row(children: [setupServerWidget()]).marginOnly(left: 16),
-            ],
-          )),
-    ).paddingOnly(
-        left: 24, right: 24, top: isIncomingOnly ? 12 : 4, bottom: 12);
+      height: height,
+      child: Obx(() => isIncomingOnly
+          ? Column(
+              children: [
+                basicWidget(),
+                startServiceWidget().marginOnly(top: 2.0),
+              ],
+            )
+          : basicWidget()),
+    ).paddingSymmetric(
+        horizontal: isIncomingOnly ? 24 : 0, vertical: isIncomingOnly ? 12 : 0);
   }
 
   _buildConnStatusMsg() {

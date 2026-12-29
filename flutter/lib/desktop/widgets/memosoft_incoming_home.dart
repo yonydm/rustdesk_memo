@@ -26,11 +26,13 @@ void _copy(String text) {
 class MsIncomingTip extends StatelessWidget {
   final String title;
   final String tip;
+  final Widget? trailing;
 
   const MsIncomingTip(
       {Key? key,
       this.title = 'incoming_only_title',
-      this.tip = 'incoming_only_desk_tip'})
+      this.tip = 'incoming_only_desk_tip',
+      this.trailing})
       : super(key: key);
 
   @override
@@ -40,7 +42,14 @@ class MsIncomingTip extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (title.isNotEmpty) MsSectionTitle(translate(title)),
+          if (title.isNotEmpty)
+            trailing == null
+                ? MsSectionTitle(translate(title))
+                : Row(children: [
+                    Expanded(child: MsSectionTitle(translate(title))),
+                    const SizedBox(width: 8),
+                    trailing!,
+                  ]),
           if (title.isNotEmpty) const SizedBox(height: 4),
           Text(
             translate(tip),
@@ -213,6 +222,7 @@ class MsIncomingCard extends StatelessWidget {
   final GestureTapCallback onPressed;
   final double marginTop;
   final VoidCallback? onClose;
+  final bool warning;
 
   const MsIncomingCard(
       {Key? key,
@@ -221,7 +231,8 @@ class MsIncomingCard extends StatelessWidget {
       required this.btnText,
       required this.onPressed,
       required this.marginTop,
-      this.onClose})
+      this.onClose,
+      this.warning = false})
       : super(key: key);
 
   @override
@@ -245,7 +256,8 @@ class MsIncomingCard extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(MsIcons.info, size: 16, color: colors.info)
+              Icon(warning ? MsIcons.triangleAlert : MsIcons.info,
+                      size: 16, color: warning ? colors.warning : colors.info)
                   .marginOnly(top: 1),
               const SizedBox(width: 8),
               Expanded(
