@@ -70,7 +70,6 @@ class _DesktopHomePageState extends State<DesktopHomePage>
             : MsFrame(
                 side: buildLeftPane(context),
                 center: buildRightPane(context),
-                footer: bind.isOutgoingOnly() ? null : OnlineStatusWidget(),
               ));
   }
 
@@ -84,7 +83,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
     final isOutgoingOnly = bind.isOutgoingOnly();
     final children = <Widget>[
       if (!isOutgoingOnly) buildPresetPasswordWarning(),
-      // Memosoft: the logo is in the title bar
+      // Memosoft: the logo is in the title bar or in MsFrame
       isIncomingOnly
           ? const MsIncomingTip()
           : isOutgoingOnly
@@ -156,6 +155,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                     Expanded(child: content),
                     // Memosoft: usuario con la sesión iniciada
                     const MsAccountTile(),
+                    if (!isOutgoingOnly) OnlineStatusWidget(),
                   ],
                 ),
               ),

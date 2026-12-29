@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hbb/common.dart';
 import 'package:flutter_hbb/common/widgets/memosoft_design.dart';
-import 'package:flutter_hbb/common/widgets/oidc_auth_status.dart';
 import 'package:flutter_hbb/models/platform_model.dart';
 import 'package:flutter_hbb/models/user_model.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -150,29 +149,58 @@ class MsGoogleLoginButton extends StatelessWidget {
                     ],
                   ),
           ),
-          // Room for the messages, so that the form does not move when they appear
-          Container(
-            constraints: const BoxConstraints(minHeight: 100),
-            padding: const EdgeInsets.only(top: 12),
-            child: waiting
-                ? OidcAuthStatus(
-                    message: translate('ms_google_waiting_tip'),
-                    browserFallbackPrompt: translate(
-                        "Browser didn't open? Use the url below to sign in."),
-                    authUrl: login.url.value,
-                    copyLabel: translate('Copy to clipboard'),
-                    onCopy: () {
-                      Clipboard.setData(ClipboardData(text: login.url.value));
-                      showToast(translate('Copied'));
-                    },
-                  )
-                : Text(
-                    translate(login.error.value),
-                    style: TextStyle(
-                        fontSize: 13, height: 18 / 13, color: colors.danger),
-                  ),
-          ),
         ],
+      );
+    });
+  }
+}
+
+/// What goes under the button: the error, or how to go on in the browser. Kept short because the
+/// form only stays still while this fits in the free space below it.
+class MsGoogleLoginMessage extends StatelessWidget {
+  final MsGoogleLogin login;
+
+  const MsGoogleLoginMessage({Key? key, required this.login}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = MsColors.of(context);
+    const style = TextStyle(fontSize: 12, height: 16 / 12);
+    return Obx(() {
+      final waiting = login.curOP.value == _kGoogle;
+      final url = login.url.value;
+      final error = login.error.value;
+      if (!waiting && error.isEmpty) return const SizedBox.shrink();
+      return Padding(
+        padding: const EdgeInsets.only(top: 10, bottom: 4),
+        child: waiting
+            ? Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(translate('ms_google_waiting_tip'),
+                      style: style.copyWith(color: colors.muted)),
+                  if (url.isNotEmpty)
+                    Tooltip(
+                      message: translate('Copy to clipboard'),
+                      child: InkWell(
+                        onTap: () {
+                          Clipboard.setData(ClipboardData(text: url));
+                          showToast(translate('Copied'));
+                        },
+                        child: Text(
+                          url,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: style.copyWith(
+                              color: colors.muted,
+                              decoration: TextDecoration.underline),
+                        ).marginSymmetric(vertical: 6),
+                      ),
+                    ),
+                ],
+              )
+            : Text(translate(error),
+                style: style.copyWith(color: colors.danger)),
       );
     });
   }

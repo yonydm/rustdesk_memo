@@ -1,6 +1,8 @@
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hbb/common.dart';
 import 'package:flutter_hbb/common/hbbs/hbbs.dart';
@@ -105,12 +107,12 @@ class _MsLoginPaneState extends State<MsLoginPane> {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 320),
-          child: Focus(
+    return LayoutBuilder(
+      builder: (context, constraints) => SingleChildScrollView(
+        child: _FormWithMessage(
+          minHeight: constraints.maxHeight,
+          message: MsGoogleLoginMessage(login: _google),
+          form: Focus(
             onKeyEvent: (_, event) {
               if (event is KeyDownEvent &&
                   (event.logicalKey == LogicalKeyboardKey.enter ||
@@ -151,4 +153,78 @@ class _MsLoginPaneState extends State<MsLoginPane> {
       ),
     );
   }
+}
+
+/// The form in the middle of the pane and the message under it. The message only moves the form up
+/// when it does not fit below, and the pane only scrolls when both do not fit.
+class _FormWithMessage extends MultiChildRenderObjectWidget {
+  final double minHeight;
+
+  _FormWithMessage(
+      {required this.minHeight, required Widget form, required Widget message})
+      : super(children: [form, message]);
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderFormWithMessage(minHeight);
+
+  @override
+  void updateRenderObject(
+          BuildContext context, _RenderFormWithMessage renderObject) =>
+      renderObject.minHeight = minHeight;
+}
+
+class _FormParentData extends ContainerBoxParentData<RenderBox> {}
+
+class _RenderFormWithMessage extends RenderBox
+    with
+        ContainerRenderObjectMixin<RenderBox, _FormParentData>,
+        RenderBoxContainerDefaultsMixin<RenderBox, _FormParentData> {
+  static const _margin = 24.0;
+  static const _maxWidth = 320.0;
+
+  double _minHeight;
+
+  _RenderFormWithMessage(this._minHeight);
+
+  set minHeight(double value) {
+    if (value == _minHeight) return;
+    _minHeight = value;
+    markNeedsLayout();
+  }
+
+  @override
+  void setupParentData(RenderBox child) {
+    if (child.parentData is! _FormParentData) {
+      child.parentData = _FormParentData();
+    }
+  }
+
+  @override
+  void performLayout() {
+    final form = firstChild!;
+    final message = lastChild!;
+    final width = constraints.maxWidth;
+    final inner = BoxConstraints.tightFor(
+        width: (width - _margin * 2).clamp(0.0, _maxWidth));
+    form.layout(inner, parentUsesSize: true);
+    message.layout(inner, parentUsesSize: true);
+    final formHeight = form.size.height;
+    final below = max(_margin, message.size.height);
+    final height = max(_minHeight, _margin + formHeight + below);
+    final top = min((height - formHeight) / 2, height - formHeight - below);
+    final left = (width - inner.maxWidth) / 2;
+    (form.parentData as _FormParentData).offset = Offset(left, top);
+    (message.parentData as _FormParentData).offset =
+        Offset(left, top + formHeight);
+    size = Size(width, height);
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) =>
+      defaultPaint(context, offset);
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
+      defaultHitTestChildren(result, position: position);
 }

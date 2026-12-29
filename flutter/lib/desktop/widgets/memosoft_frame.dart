@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_hbb/common.dart';
 import 'package:flutter_hbb/common/widgets/memosoft_design.dart';
+import 'package:flutter_hbb/models/platform_model.dart';
 import 'package:flutter_hbb/native/win32.dart'
     if (dart.library.html) 'package:flutter_hbb/web/win32.dart';
 
-// Memosoft: the frame (title bar, side bar, footer and right strip) is one piece of color and
+// Memosoft: the frame (title bar, side bar and the strips around the center) is one piece of color and
 // the center, the only part that changes, sits inside it. What is active joins the center.
 
 /// Title bar of the main window. The one of the session windows keeps the RustDesk height
@@ -12,7 +13,6 @@ import 'package:flutter_hbb/native/win32.dart'
 const double kMsBarHeight = 56;
 const double kMsBarButtonSize = 36;
 const double kMsSideWidth = 256;
-const double kMsFooterHeight = 60;
 const double kMsGap = 12;
 
 /// Where the tabs start: past the side bar, clear of the rounded corner of the center.
@@ -30,14 +30,17 @@ void msPaintWindowBorder(BuildContext context) {
 
 const _kJoinRadius = Radius.circular(12);
 
-/// Logo in the title bar, as wide as the content of the side bar below it. When there are no tabs after it and the
-/// window is narrow (incoming-only build) it goes to the left end and shrinks.
+/// Logo of the title bar in the incoming-only build, whose home has no [MsFrame]: there it goes to the left end and
+/// shrinks. The other builds have it in the side bar and only leave its room before the tabs.
 class MsBarLogo extends StatelessWidget {
   const MsBarLogo({Key? key}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
     final narrow = MediaQuery.of(context).size.width < kMsTabsStart * 2;
+    if (!bind.isIncomingOnly()) {
+      return SizedBox(width: narrow ? 0 : kMsTabsStart);
+    }
     // loadLogo() brings a margin of 12 at the top and the sides
     if (narrow) {
       return Flexible(
@@ -91,15 +94,38 @@ class MsCenter extends StatelessWidget {
   }
 }
 
+/// Logo at the top of the side bar, level with the top of the center.
+class _MsSideLogo extends StatelessWidget {
+  const _MsSideLogo();
+
+  @override
+  Widget build(BuildContext context) {
+    // Without the margin of 12 that loadLogo() brings at the top. The fixed height keeps the side
+    // bar in place while the image loads.
+    return SizedBox(
+      height: 40,
+      child: OverflowBox(
+        alignment: Alignment.bottomLeft,
+        maxHeight: 52,
+        child: Container(
+          height: 52,
+          width: kMsSideWidth,
+          alignment: Alignment.topLeft,
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: loadLogo(),
+        ),
+      ),
+    );
+  }
+}
+
 /// Side bar and center of a page. The side bar is 1 px wider and painted on top: its active item
 /// has to cover the line of the center.
 class MsFrame extends StatelessWidget {
   final Widget side;
   final Widget center;
-  final Widget? footer;
 
-  const MsFrame(
-      {Key? key, required this.side, required this.center, this.footer})
+  const MsFrame({Key? key, required this.side, required this.center})
       : super(key: key);
 
   @override
@@ -112,22 +138,21 @@ class MsFrame extends StatelessWidget {
           Positioned.fill(
             left: kMsSideWidth,
             right: kMsGap,
-            bottom: footer == null ? kMsGap : 0,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(child: MsCenter(child: center)),
-                if (footer != null)
-                  SizedBox(height: kMsFooterHeight, child: footer),
-              ],
-            ),
+            bottom: kMsGap,
+            child: MsCenter(child: center),
           ),
           Positioned(
             left: 0,
             top: 0,
             bottom: 0,
             width: kMsSideWidth + 1,
-            child: side,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (!bind.isIncomingOnly()) const _MsSideLogo(),
+                Expanded(child: side),
+              ],
+            ),
           ),
         ],
       ),
